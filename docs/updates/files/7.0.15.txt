@@ -1,0 +1,24 @@
+﻿Версия 7.0.15 — изменения относительно 7.0.14 (рабочее дерево, не закоммичено).
+
+A	docs/updates/7.0.15.md
+M	docs/updates/index.json
+M	src/AssemblyInfo.cs
+M	src/CADStudioForm.cs
+M	src/GearCalculator.cs
+M	src/MainForm.cs
+M	src/MicroCycloid.cs
+M	src/MicroPlanetaryStages7014.cs
+M	src/PrintExport.cs
+M	src/ReferenceRobotDesign.cs
+M	src/ReleaseSupport.cs
+M	src/RobotDesignerForm.cs
+M	src/RobotJointControllers.cs
+M	src/RobotPoseHistory672.cs
+M	src/Ui7014Tests.cs
+A	src/Ui7015Tests.cs
+M	src/UiTextCatalog.cs
+M	src/WorkspaceShell.cs
+M	ДЕРЕВО_ОБНОВЛЕНИЙ.md
+A	docs/updates/patches/7.0.15.patch
+A	docs/updates/files/7.0.15.txt
+M	01_Готовая_программа/examples/Micro_planetary_16to1_2stage_print.zip, Micro_planetary_50to1_3stage_print.zip (пересозданы)

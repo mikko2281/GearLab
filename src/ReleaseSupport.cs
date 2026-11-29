@@ -26,9 +26,9 @@ namespace GearLab {
 
  public static class ReleaseSupport {
 
-  public const string Version="7.0.0";
+  public const string Version="7.0.21";
 
-  public const string HelpText=@"GEARLAB 7.0.0 — КАК ПОЛЬЗОВАТЬСЯ
+  public const string HelpText=@"GEARLAB 7.0.21 — КАК ПОЛЬЗОВАТЬСЯ
 
 РЕДУКТОРЫ
 В одной вкладке доступны 13 типов: циклоидальный, зубчатая пара, зубчатый ремень, планетарный, волновой, червячный, конический, RV, дифференциальный планетарный, гипоидный, глобоидный, магнитный и реечный. Используйте категории и поиск. Переключение типа сохраняет его текущие параметры.
@@ -54,6 +54,14 @@ namespace GearLab {
 
 РОБОТОТЕХНИКА
 Свои редукторы: в «Редукторах» или «Ступенях» нажмите «＋ Добавить в робота» — редуктор встанет новым звеном или вместо редуктора выбранного звена. Кнопка «⚙ Редукторы» показывает значки редукторов на суставах; щелчок по значку открывает настройки. Кнопка «◎ Просмотр»: наведите курсор на звено — оно разлетится на детали, уберите — соберётся.
+
+Компактный привод (вариант корпуса «Компактный привод», РОБОТ1 · трубчатый): весь корпус — полые трубы одного диаметра. Каждый сустав — бочка из двух половин со швом: неподвижная (мотор и основание тонкого редуктора) относится к предыдущему звену, вращающаяся хомутом охватывает выходное кольцо. Плечо и предплечье — изогнутые трубы, на поворотных осях — Т-узлы. При замене редуктора смещения пересчитываются, длины звеньев сохраняются.
+
+Крепёж корпуса (кнопка «Крепёж корпуса» в «Робототехнике»): M2, M2,5, M3, M4 или M5 для всего робота — меняются отверстия и винты корпуса, стяжки и гайки редукторов. Винты мотора всегда M3 (резьба NEMA 17). Если редуктор не вмещает выбранный размер, программа называет сустав и наибольший подходящий размер. Эксцентриковый вал печатается и попадает в экспорт для 3D-печати; его отверстие с лыской и зазором 0,15 мм надевается на вал NEMA 17.
+Корпус Micro (7.0.8, по распечатанному и исправленному редуктору): у вращающегося корпуса нет буртиков 0,15 мм у дисков и губы над верхней опорой — верхняя опора и оба диска вставляются сверху, корпус не трёт неподвижные внутренние кольца. Осевой упор над верхней опорой — губа неподвижной торцевой плиты (0,25 мм над опорой, 0,15 мм до корпуса).
+Вал мотора и эксцентриковый вал (7.0.9): отверстие печатного эксцентрикового вала сделано под реальный вал NEMA 17 — Ø5 с лыской 2,0 мм от оси, зазор 0,15 мм на сторону. Лыска вала упирается в лыску отверстия и вращает вал. Первые 10 мм от торца мотора отверстие круглое. Если вал вашего мотора другой, измерьте его и задайте «Вал мотора Ø», «лыска от оси» и «зазор печати» в параметрах Micro.
+Средние болты редуктора (7.0.10): стяжные болты через центральные втулки Micro задаются отдельно — в «Редукторах» поле «Стяжные (средние) болты M», в «Робототехнике» «Крепёж корпуса → Средние болты редукторов» («Как корпус» или свой размер). Размеры M1,6…M6; Micro Ø42 принимает до M4 (для M4 радиус пальцев сдвигается автоматически). Гайки ISO 4032, гнёзда гаек повёрнуты гранью к оси. Винты мотора всегда M3.
+Печатные зацепы кольца (7.0.11): по умолчанию сплошные — полукруглые выступы, сросшиеся со стенкой корпуса; впадины между ними идут по окружности центров зацепов. Тонких связок и щелей за зацепами нет: зацепы труднее сломать, а слой печатается без мелких островков. Прежний вариант — «Печатные зацепы: 1 — на перемычках».
 Создайте дерево суставов, задайте оси, пределы, моторы, нагрузки и размеры. Контроллеры/кольца/стрелки меняют экранную позу с undo/redo и обновлением статики. Корпус после изменения геометрии требует перестроения; устаревший корпус нельзя экспортировать. Один сустав принимает последовательную цепь с одним конечным выходом; промежуточную ступень выбирать нельзя. Физические моторы программа не подключает.
 
 Переключайтесь между редукторами, ступенями, робототехникой и настройками на верхней панели. Раздел «Свой механизм», отдельные CAD Studio и редактор полигонов удалены из пользовательского интерфейса.
@@ -66,7 +74,7 @@ Ctrl+S — сохранить, Ctrl+O — открыть. Форматы: .gear.
 
 B-rep-проверка относится к текущей позе и имеет лимит 250 пар; программа явно сообщает неполный результат. Полный диапазон движения, ресурс, динамика, нагрев, посадки, шпонки, крепёж, материалы и прочность требуют отдельной инженерной проверки. Подробные формулы, ограничения и отчёты находятся в docs рядом с программой.";
 
-  public const string EnglishHelp=@"GEARLAB 7.0.0 — HELP
+  public const string EnglishHelp=@"GEARLAB 7.0.21 — HELP
 
 REDUCERS
 Choose one of 13 transmission types using categories and search. Each type retains its edited parameters. Enter dimensions, then click Calculate or press Enter. Both decimal separators are accepted. Invalid fields are highlighted; exports are disabled while edits are pending. Automatic fitting locks dimensions it controls; turn it off to enter those dimensions manually. Failed fitting preserves your inputs.
@@ -86,6 +94,14 @@ Set motor speed and torque on the left. Add a Stage, select its card and edit ra
 
 ROBOTICS
 Your own reducers: in Reducers or Stages press ""＋ Add to robot"" to put the reducer into a new or an existing joint. ""⚙ Reducers"" shows reducer badges on the joints; click a badge to configure it. ""◎ Inspect"": hover over a link to explode it into parts, move away to reassemble.
+
+Compact drive (housing variant ""Compact drive"", ROBOT1 · tubular): the whole body is made of hollow tubes of one diameter. Every joint is a barrel of two halves with a seam: the fixed half (motor and base of the thin reducer) belongs to the previous link, the rotating half clamps the output ring. Upper arm and forearm are bent tubes; the turning axes use T-junctions. Swapping a reducer recalculates offsets and keeps link lengths.
+
+Housing fasteners (""Housing fasteners"" in Robotics): M2, M2.5, M3, M4 or M5 for the whole robot — housing holes and screws, reducer tie rods and nuts follow it. Motor screws always stay M3 (NEMA 17 thread). If a reducer cannot take the size, the joint and the largest size that fits are named. The eccentric shaft is printable and is included in the 3D-print export; its bore with a flat and 0.15 mm clearance slides onto the NEMA 17 shaft.
+Micro housing (7.0.8, from a printed and corrected reducer): the rotating case has no 0.15 mm shoulders next to the discs and no lip above the upper bearing, so the upper bearing and both discs insert from the top and the case does not rub the fixed inner rings. The axial stop above the upper bearing is a lip on the fixed front plate (0.25 mm above the bearing, 0.15 mm from the case).
+Motor shaft and eccentric shaft (7.0.9): the printed eccentric shaft bore fits a real NEMA 17 shaft — Ø5 with a flat 2.0 mm from the axis, 0.15 mm clearance per side. The shaft flat bears on the bore flat and drives the shaft. The first 10 mm from the motor face are round. If your motor shaft differs, measure it and set the motor shaft diameter, flat distance and print clearance in the Micro parameters.
+Middle reducer bolts (7.0.10): the tie bolts through the Micro centre sleeves are set separately — «Tie (middle) bolts M» in Reducers, «Housing fasteners → Middle reducer bolts» in Robotics («As housing» or own size). Sizes M1.6…M6; the Ø42 Micro takes up to M4 (the pin radius moves automatically for M4). ISO 4032 nuts, pockets turned flat to the axis. Motor screws always stay M3.
+Printed ring teeth (7.0.11): solid by default — half-round bumps grown into the case wall; the roots between them follow the tooth-centre circle. No thin bridges or slots behind the teeth: harder to break and each layer prints without tiny islands. The old variant is «Printed ring teeth: 1 — on bridges».
 Build a joint tree and set axes, limits, motors, loads and dimensions. Joint controllers change the displayed pose with undo/redo and update static loads. Rebuild housing after geometric changes; stale housing cannot be exported. A joint accepts a sequential train with one final output. Physical motors are not connected by this application. Robot autosave creates recovery copies; save your main project file separately.
 
 PREFERENCES
@@ -109,7 +125,7 @@ Theoretical torque T × ratio × efficiency is not an allowable load. Worm, beve
 
    foreach(var item in raw){var property=typeof(Parameters).GetProperty(item.Key);if(property==null)throw new Exception("Неизвестное поле проекта: "+item.Key+". Проверьте версию программы.");object value=item.Value;if(property.PropertyType==typeof(bool)){if(!(value is bool))throw new Exception("Поле "+item.Key+" должно быть true/false.");}else{if(value==null||value is bool||value is string||value is Array||value is Dictionary<string,object>)throw new Exception("Поле "+item.Key+" должно содержать число.");double number=Convert.ToDouble(value,CultureInfo.InvariantCulture);if(double.IsNaN(number)||double.IsInfinity(number)||property.PropertyType==typeof(int)&&number!=Math.Truncate(number))throw new Exception("Некорректное число: "+item.Key);}}
 
-   var p=json.Deserialize<Parameters>(text);if(p.CycloidLayout<0||p.CycloidLayout>1||p.Kind<0||p.Kind>12||p.MotorPreset<0||p.MotorPreset>=Engine.PresetNames.Length||p.PlanetStages<0||p.PlanetStages>3||p.FormatVersion!=1||p.ExportScope<0||p.ExportScope>2||p.WaveScheme<0||p.WaveScheme>1)throw new Exception("Неподдерживаемая версия, тип или набор параметров проекта.");if(p.Kind==4)WaveFastModel.Upgrade(p);return p;
+   var p=json.Deserialize<Parameters>(text);if(p.CycloidStages<1||p.CycloidStages>MultiCycloid.MaxStages||p.CycloidLayout<0||p.CycloidLayout>1||p.RingTeethStyle<0||p.RingTeethStyle>1||p.Kind<0||p.Kind>12||p.MotorPreset<0||p.MotorPreset>=Engine.PresetNames.Length||p.PlanetStages<0||p.PlanetStages>3||p.FormatVersion!=1||p.ExportScope<0||p.ExportScope>2||p.WaveScheme<0||p.WaveScheme>1)throw new Exception("Неподдерживаемая версия, тип или набор параметров проекта.");if(p.Kind==4)WaveFastModel.Upgrade(p);if(p.Kind==0&&p.CycloidLayout==1&&p.MotorPreset==5&&p.ShaftFlat==0&&p.ShaftClearance==0&&Math.Abs(p.Shaft-MotorStepModel.NemaShaft)<1e-9){p.ShaftFlat=MotorStepModel.NemaFlat;p.ShaftClearance=MotorStepModel.PrintClearance;}/* 7.0.9: проекты Micro до 7.0.8 — круглое отверстие без зазора; вал мотора в нём проворачивался */return p;
 
   }
 

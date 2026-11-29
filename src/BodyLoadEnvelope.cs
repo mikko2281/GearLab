@@ -17,7 +17,8 @@ namespace GearLab {
    else if(new[]{"mechanism","pairOutput","beltOutput","discA","discB","planet","planetAxle"}.Contains(motion.Kind)){var delta=p-motion.Centre;double orbit=motion.Kind=="discA"||motion.Kind=="discB"?motion.Result.P.Eccentric:motion.Kind=="planet"||motion.Kind=="planetAxle"?motion.Radius:Length(motion.Centre.X,motion.Centre.Y,0);radius=delta.Length+orbit;}
 
    else if(motion.Kind=="ptkBall")radius=Length(p.X,p.Y,p.Z)+2*motion.Result.P.Eccentric;
-   else throw new Exception("Для вложенного движения компонентов нет ограничивающего объёма. Проверьте его отдельно перед автоматическим подбором корпуса.");
+   // 7.0.1: прочие виды движения (например, ступени общего корпуса) — консервативно: удаление центра детали плюс её полуразмер.
+   else{var one=new CadAssembly();one.Parts.Add(e.Part);var saved=e.Part.Placement;e.Part.Placement=Matrix3D.Identity;var q=one.Bounds();e.Part.Placement=saved;radius=Length(p.X,p.Y,p.Z)+.5*Length(q[1]-q[0],q[3]-q[2],q[5]-q[4]);}
 
    return radius+Length(e.Local.OffsetX,e.Local.OffsetY,e.Local.OffsetZ);
 

@@ -1,4 +1,4 @@
-﻿using System;using System.IO;using System.Linq;using System.Drawing;using System.Collections;using System.Collections.Generic;using System.Threading.Tasks;using System.Windows.Forms;using System.Windows.Media.Media3D;using Microsoft.Web.WebView2.Core;using Microsoft.Web.WebView2.WinForms;
+using System;using System.IO;using System.Linq;using System.Drawing;using System.Collections;using System.Collections.Generic;using System.Threading.Tasks;using System.Windows.Forms;using System.Windows.Media.Media3D;using Microsoft.Web.WebView2.Core;using Microsoft.Web.WebView2.WinForms;
 
 namespace GearLab {
 
@@ -27,7 +27,7 @@ namespace GearLab {
   internal int ClearCount,PartUploadCount;
   public void Clear(){ClearCount++;Send(new{type="clear"});}
 
-  public void Part(string id,string label,SceneMesh mesh,Matrix3D matrix,Color color,bool visible=true,string role=null){PartUploadCount++;var vertices=new double[mesh.Points.Length*3];var normals=new double[vertices.Length];for(int i=0;i<mesh.Points.Length;i++){var p=mesh.Points[i];var n=mesh.Normals[i];vertices[i*3]=Math.Round(p.X,5);vertices[i*3+1]=Math.Round(p.Y,5);vertices[i*3+2]=Math.Round(p.Z,5);normals[i*3]=Math.Round(n.X,5);normals[i*3+1]=Math.Round(n.Y,5);normals[i*3+2]=Math.Round(n.Z,5);}Send(new{type="part",id=id,label=label,positions=vertices,normals=normals,indices=mesh.Indices,matrix=Matrix(matrix),color=ColorTranslator.ToHtml(color),visible=visible,role=role});}
+  public void Part(string id,string label,SceneMesh mesh,Matrix3D matrix,Color color,bool visible=true,string role=null){PartUploadCount++;var vertices=new double[mesh.Points.Length*3];var normals=new double[vertices.Length];for(int i=0;i<mesh.Points.Length;i++){var p=mesh.Points[i];var n=mesh.Normals[i];vertices[i*3]=Math.Round(p.X,3);vertices[i*3+1]=Math.Round(p.Y,3);vertices[i*3+2]=Math.Round(p.Z,3);normals[i*3]=Math.Round(n.X,3);normals[i*3+1]=Math.Round(n.Y,3);normals[i*3+2]=Math.Round(n.Z,3);}Send(new{type="part",id=id,label=label,positions=vertices,normals=normals,indices=mesh.Indices,matrix=Matrix(matrix),color=ColorTranslator.ToHtml(color),visible=visible,role=role});}
 
   public void Camera(OrbitCamera camera){Send(new{type="camera",position=new[]{camera.Camera.Position.X,camera.Camera.Position.Y,camera.Camera.Position.Z},target=new[]{camera.Target.X,camera.Target.Y,camera.Target.Z},width=camera.Width});}
 

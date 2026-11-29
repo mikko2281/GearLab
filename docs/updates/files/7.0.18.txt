@@ -1,0 +1,26 @@
+﻿Версия 7.0.18 — изменения относительно 7.0.17 (рабочее дерево, не закоммичено).
+
+A	docs/updates/7.0.18.md
+M	docs/updates/index.json
+M	src/AssemblyInfo.cs
+M	src/CADStudioForm.cs
+M	src/GearCalculator.cs
+M	src/MainForm.cs
+M	src/MotorStepMicro7017.cs
+M	src/MotorStepModel706.cs
+M	src/PrintExport.cs
+M	src/ReferenceRobotDesign.cs
+M	src/ReleaseSupport.cs
+M	src/RobotDesignerForm.cs
+M	src/RobotJointControllers.cs
+M	src/RobotPoseHistory672.cs
+M	src/SceneMotion.cs
+M	src/StepExport.cs
+M	src/TransmissionExport.cs
+M	src/Ui7017Tests.cs
+A	src/Ui7018Tests.cs
+M	src/UiTextCatalog.cs
+M	src/WorkspaceShell.cs
+M	ДЕРЕВО_ОБНОВЛЕНИЙ.md
+A	docs/updates/patches/7.0.18.patch
+A	docs/updates/files/7.0.18.txt

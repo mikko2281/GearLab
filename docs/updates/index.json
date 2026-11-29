@@ -1,8 +1,8 @@
-{
-  "ApplicationVersion": "7.0.0",
+﻿{
+  "ApplicationVersion": "7.0.21",
   "CodeBaselineCommit": "715f4c574e4d666f70f5c2028b870fe31dbb7afb",
-  "PreparedDate": "2026-11-16",
-  "Published": true,
+  "PreparedDate": "2026-11-14",
+  "Published": false,
   "ReadyForManufacture": false,
   "HistoryType": "local branch ancestry, not a full merge of other Claude branches",
   "Updates": [
@@ -36,47 +36,219 @@
     },
     {
       "Version": "6.10.0",
-      "Commit": "25e0b1a56ff2098600966933a16124194256b41a",
+      "Commit": "не закоммичено (рабочее дерево на базе 79920016)",
       "Record": "6.10.0.md",
       "Patch": "patches/6.10.0.patch",
       "Files": "files/6.10.0.txt",
       "Author": "Claude (Cowork)",
-      "Status": "Проверено на Windows, включено в опубликованный GearLab 7.0.0",
-      "IncludedInRelease": "7.0.0",
-      "Tag": "v7.0.0",
-      "ReleaseCommit": "3b02d71259e0790f20ca4871b4429a611da14382",
-      "ReleaseUrl": "https://github.com/mikko2281/GearLab/releases/tag/v7.0.0"
+      "Status": "проверено локально в Wine; WPF 3D не проверен на Windows"
     },
     {
       "Version": "6.11.0",
-      "Commit": "daa2a35a3c0075d6ba1537241322582ce14784ca",
+      "Commit": "не закоммичено (рабочее дерево поверх 6.10.0)",
       "Record": "6.11.0.md",
       "Patch": "patches/6.11.0.patch",
       "Files": "files/6.11.0.txt",
       "Author": "Claude (Cowork)",
-      "Status": "Проверено на Windows, включено в опубликованный GearLab 7.0.0",
-      "IncludedInRelease": "7.0.0",
-      "Tag": "v7.0.0",
-      "ReleaseCommit": "3b02d71259e0790f20ca4871b4429a611da14382",
-      "ReleaseUrl": "https://github.com/mikko2281/GearLab/releases/tag/v7.0.0"
+      "Status": "проверено локально в Wine; Three.js-значки проверены в Chromium; на Windows не проверено"
     },
     {
       "Version": "7.0.0",
-      "Commit": "5802d74e926d9c606ae551764b59e0032b69badd",
+      "Commit": "не закоммичено (рабочее дерево поверх 6.11.0)",
       "Record": "7.0.0.md",
       "Patch": "patches/7.0.0.patch",
       "Files": "files/7.0.0.txt",
       "Author": "Claude (Cowork)",
-      "Status": "Проверено на Windows, включено в опубликованный GearLab 7.0.0",
-      "IncludedInRelease": "7.0.0",
-      "Tag": "v7.0.0",
-      "ReleaseCommit": "3b02d71259e0790f20ca4871b4429a611da14382",
-      "ReleaseUrl": "https://github.com/mikko2281/GearLab/releases/tag/v7.0.0",
-      "Published": true
+      "Status": "проверено локально в Wine; режим «Просмотр» проверен в Chromium; на Windows не проверено"
+    },
+    {
+      "Version": "7.0.1",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.0)",
+      "Record": "7.0.1.md",
+      "Patch": "patches/7.0.1.patch",
+      "Files": "files/7.0.1.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост + Chromium; на Windows не проверено"
+    },
+    {
+      "Version": "7.0.2",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.1)",
+      "Record": "7.0.2.md",
+      "Patch": "patches/7.0.2.patch",
+      "Files": "files/7.0.2.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост + Chromium; на Windows не проверено"
+    },
+    {
+      "Version": "7.0.3",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.2)",
+      "Record": "7.0.3.md",
+      "Patch": "patches/7.0.3.patch",
+      "Files": "files/7.0.3.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + Chromium; на Windows не проверено"
+    },
+    {
+      "Version": "7.0.4",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.3)",
+      "Record": "7.0.4.md",
+      "Patch": "patches/7.0.4.patch",
+      "Files": "files/7.0.4.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + Chromium; на Windows не проверено"
+    },
+    {
+      "Version": "7.0.5",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.4)",
+      "Record": "7.0.5.md",
+      "Patch": "patches/7.0.5.patch",
+      "Files": "files/7.0.5.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + Chromium; на Windows не проверено"
+    },
+    {
+      "Version": "7.0.6",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.5)",
+      "Record": "7.0.6.md",
+      "Patch": "patches/7.0.6.patch",
+      "Files": "files/7.0.6.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост + Chromium; на Windows не проверено"
+    },
+    {
+      "Version": "7.0.7",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.6)",
+      "Record": "7.0.7.md",
+      "Patch": "patches/7.0.7.patch",
+      "Files": "files/7.0.7.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост + Chromium; на Windows не проверено"
+    },
+    {
+      "Version": "7.0.8",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.7)",
+      "Record": "7.0.8.md",
+      "Patch": "patches/7.0.8.patch",
+      "Files": "files/7.0.8.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост; сверено со STEP пользователя; на Windows и печатью не проверено"
+    },
+    {
+      "Version": "7.0.9",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.8)",
+      "Record": "7.0.9.md",
+      "Patch": "patches/7.0.9.patch",
+      "Files": "files/7.0.9.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост; на Windows и печатью не проверено"
+    },
+    {
+      "Version": "7.0.10",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.9)",
+      "Record": "7.0.10.md",
+      "Patch": "patches/7.0.10.patch",
+      "Files": "files/7.0.10.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост; на Windows и печатью не проверено"
+    },
+    {
+      "Version": "7.0.11",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.10)",
+      "Record": "7.0.11.md",
+      "Patch": "patches/7.0.11.patch",
+      "Files": "files/7.0.11.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост; на Windows и печатью не проверено"
+    },
+    {
+      "Version": "7.0.12",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.11)",
+      "Record": "7.0.12.md",
+      "Patch": "patches/7.0.12.patch",
+      "Files": "files/7.0.12.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост; на Windows и печатью не проверено"
+    },
+    {
+      "Version": "7.0.13",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.12)",
+      "Record": "7.0.13.md",
+      "Patch": "patches/7.0.13.patch",
+      "Files": "files/7.0.13.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост; на Windows и печатью не проверено"
+    },
+    {
+      "Version": "7.0.14",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.13)",
+      "Record": "7.0.14.md",
+      "Patch": "patches/7.0.14.patch",
+      "Files": "files/7.0.14.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост; на Windows и печатью не проверено"
+    },
+    {
+      "Version": "7.0.15",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.14)",
+      "Record": "7.0.15.md",
+      "Patch": "patches/7.0.15.patch",
+      "Files": "files/7.0.15.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост; на Windows и печатью не проверено"
+    },
+    {
+      "Version": "7.0.16",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.15)",
+      "Record": "7.0.16.md",
+      "Patch": "patches/7.0.16.patch",
+      "Files": "files/7.0.16.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост; на Windows и печатью не проверено"
+    },
+    {
+      "Version": "7.0.17",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.16)",
+      "Record": "7.0.17.md",
+      "Patch": "patches/7.0.17.patch",
+      "Files": "files/7.0.17.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост; на Windows не проверено"
+    },
+    {
+      "Version": "7.0.18",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.17)",
+      "Record": "7.0.18.md",
+      "Patch": "patches/7.0.18.patch",
+      "Files": "files/7.0.18.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост; на Windows не проверено"
+    },
+    {
+      "Version": "7.0.19",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.18)",
+      "Record": "7.0.19.md",
+      "Patch": "patches/7.0.19.patch",
+      "Files": "files/7.0.19.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально в Wine; изображение WPF (куб) и Windows не проверены"
+    },
+    {
+      "Version": "7.0.20",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.19)",
+      "Record": "7.0.20.md",
+      "Patch": "patches/7.0.20.patch",
+      "Files": "files/7.0.20.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост; на Windows и печатью не проверено"
+    },
+    {
+      "Version": "7.0.21",
+      "Commit": "не закоммичено (рабочее дерево поверх 7.0.20)",
+      "Record": "7.0.21.md",
+      "Patch": "patches/7.0.21.patch",
+      "Files": "files/7.0.21.txt",
+      "Author": "Claude (Cowork)",
+      "Status": "проверено локально: Wine + CAD-ядро через мост; на Windows и печатью не проверено"
     }
-  ],
-  "Commit": "3b02d71259e0790f20ca4871b4429a611da14382",
-  "Tag": "v7.0.0",
-  "ReleaseUrl": "https://github.com/mikko2281/GearLab/releases/tag/v7.0.0",
-  "ArchiveSha256": "829B392CE6CFC96A40ACF37BF96EEE5B40756336927A1028E49C8E127261AC19"
+  ]
 }

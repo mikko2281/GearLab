@@ -2,7 +2,7 @@
 
 namespace GearLab {
 
- public class Canvas:Control {
+ public partial class Canvas:Control {
 
   readonly WaveDiagram waveDrawing=new WaveDiagram();System.Drawing.PointF[] ringContour;Result result;int view;bool hideHousing;GearViewerControl viewer;
 
@@ -24,7 +24,7 @@ namespace GearLab {
 
   Color blue=Color.FromArgb(20,111,172),orange=Color.FromArgb(213,116,30),green=Color.FromArgb(30,137,117),gray=Color.FromArgb(112,127,147);
 
-  public Canvas(){DoubleBuffered=true;TabStop=true;SetStyle(ControlStyles.Selectable,true);BackColor=Color.FromArgb(248,250,252);MouseWheel+=(s,e)=>{if(View>=5)return;Zoom=Math.Max(.25,Math.Min(5,Zoom*(e.Delta>0?1.12:1/1.12)));Invalidate();};}
+  public Canvas(){InitResize();DoubleBuffered=true;TabStop=true;SetStyle(ControlStyles.Selectable,true);BackColor=Color.FromArgb(248,250,252);MouseWheel+=(s,e)=>{if(View>=5)return;Zoom=Math.Max(.25,Math.Min(5,Zoom*(e.Delta>0?1.12:1/1.12)));Invalidate();};}
 
   protected override void OnPaint(PaintEventArgs e){
 
@@ -32,7 +32,7 @@ namespace GearLab {
 
    if(Result==null)return;var r=Result;var p=r.P;
 
-   if(!r.Valid){using(var b=new SolidBrush(Color.FromArgb(255,243,239)))g.FillRectangle(b,22,20,Math.Max(100,Width-44),Math.Max(100,Height-40));using(var f=new Font("Segoe UI",14,FontStyle.Bold))g.DrawString(I18n.T("Геометрия не построена"),f,UiDrawing.Error,38,38);using(var f=new Font("Segoe UI",10))g.DrawString(I18n.T(string.Join("\n\n",r.Errors.Take(4))+"\n\nИсправьте выделенные параметры или задайте больший общий габарит."),f,UiDrawing.Error,new RectangleF(38,92,Width-76,Height-115));return;}
+   if(!r.Valid){if(ResizeMode&&resizeFrozen){DrawResizeOverlay(g);return;}using(var b=new SolidBrush(Color.FromArgb(255,243,239)))g.FillRectangle(b,22,20,Math.Max(100,Width-44),Math.Max(100,Height-40));using(var f=new Font("Segoe UI",14,FontStyle.Bold))g.DrawString(I18n.T("Геометрия не построена"),f,UiDrawing.Error,38,38);using(var f=new Font("Segoe UI",10))g.DrawString(I18n.T(string.Join("\n\n",r.Errors.Take(4))+"\n\nИсправьте выделенные параметры или задайте больший общий габарит."),f,UiDrawing.Error,new RectangleF(38,92,Width-76,Height-115));return;}
 
    string head=p.Kind>=5?TransmissionCatalog.All[p.Kind].Name+" · "+TransmissionCatalog.All[p.Kind].Limit:p.Kind==4?"ПТК · эксцентрик — вход, сепаратор — выход, жёсткое кольцо закреплено":View==4?"Подшипник · идеальное качение без скольжения":View==3?"Осевая компоновка · условный разрез":p.Kind==0?Engine.Scheme(p):p.Kind==1?"Внешнее зацепление · эвольвентные боковые поверхности":p.Kind==2?"Открытый зубчатый ремень · движение по делительной линии":"Планетарная схема · солнце → водило, кольцо закреплено";
 
@@ -42,7 +42,7 @@ namespace GearLab {
 
    double[] bounds=Engine.Bounds(r);if(View==4)bounds=new[]{-p.Bore*.7,p.Bore*.7,-p.Bore*.7,p.Bore*.7};if(View==3)bounds=new[]{-p.MotorLength-6,r.Depth+6,-r.Height/2-6,r.Height/2+6};
 
-   double bw=bounds[1]-bounds[0],bh=bounds[3]-bounds[2],mx=(bounds[1]+bounds[0])/2,my=(bounds[3]+bounds[2])/2;int top=compact?42:82,bottom=compact?32:74;float scale=(float)(Math.Min((Width-48)/(bw+8),(Height-top-bottom)/(bh+8))*Zoom);if(scale<=0||float.IsNaN(scale)||float.IsInfinity(scale))return;
+   double bw=bounds[1]-bounds[0],bh=bounds[3]-bounds[2],mx=(bounds[1]+bounds[0])/2,my=(bounds[3]+bounds[2])/2;int top=compact?42:82,bottom=compact?32:74;float scale=(float)(Math.Min((Width-48)/(bw+8),(Height-top-bottom)/(bh+8))*Zoom);if(scale<=0||float.IsNaN(scale)||float.IsInfinity(scale))return;if(resizeFrozen){scale=frozenScale;mx=frozenMx;my=frozenMy;}RememberTransform(scale,mx,my,Width/2f-(float)mx*scale,(top+Height-bottom)/2f+(float)my*scale);
 
    g.TranslateTransform(Width/2f-(float)mx*scale,(top+Height-bottom)/2f+(float)my*scale);g.ScaleTransform(scale,-scale);
 
@@ -64,7 +64,7 @@ namespace GearLab {
 
    g.ResetTransform();string note=p.Kind==4?"Шарики перемещаются в радиальных окнах сепаратора. Выход вращается в противоположную сторону. Нагрузка и ресурс не рассчитаны.":View==4?"Размеры колец заданы; число/диаметр шариков — модель. Нагрузки, проскальзывание и ресурс не рассчитываются.":View==3?(p.Kind==3?"Водило ступени вращает солнце следующей; кольца закреплены. Соединения и опоры требуют CAD.":"Два противоположных эксцентрика; междисковый зазор задан отдельно. Опоры и крепёж требуют CAD."):p.Kind==0?(p.Discs==2?"Синий — диск A; оранжевый — диск B (другой осевой слой). ":"Синий — диск A. ")+"Кольцо — охра; пальцы — зелёный.":p.Kind==2?"Зубья шкивов показаны условно: конкретный профиль ремня нужно выбрать по каталогу.":"Корень зуба упрощён, без галтели и силового расчёта. Эскиз для компоновки, не готовая технология изготовления.";
 
-   using(var f=new Font("Segoe UI",9)){if(!compact)g.DrawString(I18n.T(note),f,UiDrawing.Muted,new RectangleF(16,Height-61,Width-32,37));g.DrawString(I18n.T(compact?"мм · колесо мыши — масштаб · размеры и проверки — на соседних вкладках":"Щёлкните чертёж и крутите колесо мыши для масштаба. Размеры в мм."),f,UiDrawing.Muted,new RectangleF(16,Height-23,Width-32,23));}
+   using(var f=new Font("Segoe UI",9)){if(!compact)g.DrawString(I18n.T(note),f,UiDrawing.Muted,new RectangleF(16,Height-61,Width-32,37));g.DrawString(I18n.T(compact?"мм · колесо мыши — масштаб · размеры и проверки — на соседних вкладках":"Щёлкните чертёж и крутите колесо мыши для масштаба. Размеры в мм."),f,UiDrawing.Muted,new RectangleF(16,Height-23,Width-32,23));}DrawResizeOverlay(g);
 
   }
 

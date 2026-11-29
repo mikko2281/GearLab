@@ -1,0 +1,30 @@
+﻿Версия 7.0.19 — изменения относительно 7.0.18 (рабочее дерево, не закоммичено).
+
+A	docs/updates/7.0.19.md
+M	docs/updates/index.json
+M	src/AssemblyInfo.cs
+M	src/CADStudioForm.cs
+M	src/GearCalculator.cs
+M	src/GearViewerControl.cs
+M	src/InspectorWorkspace.cs
+M	src/MainForm.cs
+M	src/PartPlacement.cs
+A	src/PartUnits7019.cs
+M	src/PlacementTests.cs
+M	src/PrintExport.cs
+M	src/ReferenceRobotDesign.cs
+M	src/ReleaseSupport.cs
+M	src/RobotDesignerForm.cs
+M	src/RobotJointControllers.cs
+M	src/RobotPoseHistory672.cs
+M	src/SceneWorkspace.cs
+A	src/ScreenFit7019.cs
+A	src/Ui7019Tests.cs
+M	src/UiTextCatalog.cs
+A	src/ViewCube7019.cs
+M	src/WorkspaceShell.cs
+M	src/WpfScene.cs
+M	src/WpfSceneAnimation.cs
+M	ДЕРЕВО_ОБНОВЛЕНИЙ.md
+A	docs/updates/patches/7.0.19.patch
+A	docs/updates/files/7.0.19.txt

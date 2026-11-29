@@ -1,0 +1,33 @@
+﻿Версия 7.0.7 — изменения относительно 7.0.6 (рабочее дерево, не закоммичено).
+
+M	src/AssemblyInfo.cs
+M	src/CADStudioForm.cs
+M	src/CadBuilder.cs
+M	src/CadGeometry.cs
+M	src/GearCalculator.cs
+M	src/MainForm.cs
+M	src/MicroCycloid.cs
+M	src/MicroTests.cs
+M	src/MotorStepModel706.cs
+M	src/PrintExport.cs
+M	src/ReferenceRobotDesign.cs
+M	src/ReleaseSupport.cs
+M	src/RobotCad.cs
+M	src/RobotDesignerForm.cs
+M	src/RobotJointControllers.cs
+M	src/RobotModel.cs
+M	src/RobotPoseHistory672.cs
+M	src/RobotReducerKit.cs
+M	src/RobotTubeBody705.cs
+M	src/RobotWorkspaceUX.cs
+M	src/Ui706Tests.cs
+M	src/UiTextCatalog.cs
+M	src/WorkspaceShell.cs
+A	src/RobotHousingBolts707.cs
+A	src/Ui707Tests.cs
+M	examples/Robot1_520mm.robot.json
+A	docs/updates/7.0.7.md
+A	docs/updates/patches/7.0.7.patch
+A	docs/updates/files/7.0.7.txt
+M	docs/updates/index.json
+M	ДЕРЕВО_ОБНОВЛЕНИЙ.md

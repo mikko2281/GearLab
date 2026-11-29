@@ -1,0 +1,23 @@
+﻿Версия 7.0.17 — изменения относительно 7.0.16 (рабочее дерево, не закоммичено).
+
+A	docs/updates/7.0.17.md
+M	docs/updates/index.json
+M	src/AssemblyInfo.cs
+M	src/CADStudioForm.cs
+M	src/CadBuilder.cs
+M	src/CompoundReducer.cs
+M	src/GearCalculator.cs
+M	src/MainForm.cs
+A	src/MotorStepMicro7017.cs
+M	src/PrintExport.cs
+M	src/ReferenceRobotDesign.cs
+M	src/ReleaseSupport.cs
+M	src/RobotDesignerForm.cs
+M	src/RobotJointControllers.cs
+M	src/RobotPoseHistory672.cs
+A	src/Ui7017Tests.cs
+M	src/UiTextCatalog.cs
+M	src/WorkspaceShell.cs
+M	ДЕРЕВО_ОБНОВЛЕНИЙ.md
+A	docs/updates/patches/7.0.17.patch
+A	docs/updates/files/7.0.17.txt

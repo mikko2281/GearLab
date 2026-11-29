@@ -1,0 +1,33 @@
+﻿Версия 7.0.6 — изменения относительно 7.0.5 (рабочее дерево, не закоммичено).
+
+M	src/AssemblyInfo.cs
+M	src/CADStudioForm.cs
+M	src/CadGeometry.cs
+M	src/GearCalculator.cs
+M	src/MainForm.cs
+M	src/PrintExport.cs
+M	src/ReferenceRobotDesign.cs
+M	src/ReleaseSupport.cs
+M	src/RobotCad.cs
+M	src/RobotDesignerForm.cs
+M	src/RobotJointControllers.cs
+M	src/RobotModel.cs
+M	src/RobotPoseHistory672.cs
+M	src/RobotReducerKit.cs
+M	src/RobotTubeBody705.cs
+M	src/RoboticsTests.cs
+M	src/SceneMotion.cs
+M	src/StepExport.cs
+M	src/TransmissionExport.cs
+M	src/Ui703Tests.cs
+M	src/UiTextCatalog.cs
+M	src/WorkspaceShell.cs
+A	src/MotorStepModel706.cs
+A	src/Ui706Tests.cs
+M	kernel/transmission_assembly.py
+M	examples/Robot1_520mm.robot.json
+A	docs/updates/7.0.6.md
+A	docs/updates/patches/7.0.6.patch
+A	docs/updates/files/7.0.6.txt
+M	docs/updates/index.json
+M	ДЕРЕВО_ОБНОВЛЕНИЙ.md

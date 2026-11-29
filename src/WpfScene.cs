@@ -61,7 +61,7 @@ namespace GearLab {
 
   public void RefreshVisibility(){if(!Ready)return;Lights();foreach(var node in Nodes){bool visible=Visible(node);if(visible!=node.InScene)node.DisplayDirty=true;node.InScene=visible;if(visible)models.Children.Add(node.Group);}if(loadGroup.Children.Count>0)models.Children.Add(loadGroup);if(Axis<0&&belt.PartId!=null&&!Hidden.Contains(belt.PartId))models.Children.Add(belt.Group);UpdatePose(Phase);}
 
-  public void Select(string id){selected=id;foreach(var node in Nodes)node.Surface.Material=node.Part.Id==selected?GetMaterial(System.Drawing.Color.FromArgb(246,189,70)):node.Material;NotifyPlacement();}
+  public void Select(string id){selected=id;var unit=new HashSet<string>(id==null?new string[0]:UnitNodes(id).Select(n=>n.Part.Id));foreach(var node in Nodes)node.Surface.Material=unit.Contains(node.Part.Id)?GetMaterial(System.Drawing.Color.FromArgb(246,189,70)):node.Material;NotifyPlacement();}
 
   public void UpdatePose(double phase,bool force=false){Phase=phase;if(!Ready)return;var watch=Stopwatch.StartNew();foreach(var node in Nodes){if(Result.Wave!=null&&node.Motion.Kind=="waveFlex"&&node.WavePhase!=phase){if(node.WaveOriginal==null)node.WaveOriginal=node.Source;node.Source=WaveMotion.Deform(node.WaveOriginal,Result.Wave,phase);node.Frozen=node.Source.Geometry();node.WavePhase=phase;node.DisplayDirty=true;}double explosion=ExplosionOf(node);var offset=Offset(node.Part.Id);Matrix3D pose=node.Part.Placement*node.Motion.At(phase,explosion);pose.Translate(offset);bool changed=pose!=node.Pose;node.Pose=pose;if(!Visible(node)){node.DisplayDirty=true;continue;}bool refresh=force||node.DisplayDirty;node.DisplayDirty=false;
 
@@ -85,7 +85,7 @@ namespace GearLab {
 
   public void Fit(){CancelCameraTween();var bounds=Bounds(true);if(bounds.IsEmpty)bounds=Bounds(false);if(HasConstruction)bounds.Union(constructionMesh.Geometry().Bounds);if(bounds.IsEmpty)bounds=new Rect3D(-50,-50,0,100,100,20);Camera.Fit(bounds,Math.Max(.1,Root.ActualWidth/Math.Max(1,Root.ActualHeight)));environmentWidth=-1;UpdateEnvironment();}
 
-  public void FocusPart(string id){var node=Nodes.FirstOrDefault(n=>n.Part.Id==id);if(node==null)return;Camera.Fit(new MatrixTransform3D(node.Pose).TransformBounds(node.Frozen.Bounds),Math.Max(.1,Root.ActualWidth/Math.Max(1,Root.ActualHeight)));}
+  public void FocusPart(string id){var unit=UnitNodes(id).ToList();if(unit.Count==0)return;var box=Rect3D.Empty;foreach(var node in unit)box.Union(new MatrixTransform3D(node.Pose).TransformBounds(node.Frozen.Bounds));Camera.Fit(box,Math.Max(.1,Root.ActualWidth/Math.Max(1,Root.ActualHeight)));}
 
   internal void Pick(Point point){if(!Ready)return;var origin=Camera.ScreenPoint(point.X,point.Y,Math.Max(1,Root.ActualWidth),Math.Max(1,Root.ActualHeight))+Camera.Direction*Math.Max(Camera.Span*3,10);double closest=double.MaxValue;string id=null;int pickedVertex=-1;VisualTreeHelper.HitTest(visual,null,hit=>{var ray=hit as RayMeshGeometry3DHitTestResult;if(ray!=null&&ray.DistanceToRayOrigin<closest){var node=Nodes.FirstOrDefault(n=>ReferenceEquals(n.Surface,ray.ModelHit)||ReferenceEquals(n.Cap,ray.ModelHit)||ReferenceEquals(n.Mark,ray.ModelHit));if(node!=null){closest=ray.DistanceToRayOrigin;id=node.Part.Id;pickedVertex=ray.VertexIndex1;LastPickPoint=ray.PointHit;}}return HitTestResultBehavior.Continue;},new RayHitTestParameters(origin,-Camera.Direction));Select(id);if(Picked!=null)Picked(id);if(TrianglePicked!=null)TrianglePicked(id,pickedVertex);}
 

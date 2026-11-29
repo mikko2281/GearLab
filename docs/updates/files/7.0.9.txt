@@ -1,0 +1,28 @@
+﻿Версия 7.0.9 — изменения относительно 7.0.8 (рабочее дерево, не закоммичено).
+
+A	docs/updates/7.0.9.md
+M	docs/updates/index.json
+M	examples/Robot1_520mm.robot.json
+M	src/AssemblyInfo.cs
+M	src/CADStudioForm.cs
+M	src/GearCalculator.cs
+M	src/MainForm.cs
+M	src/MicroCycloid.cs
+M	src/MotorStepModel706.cs
+M	src/PrintExport.cs
+M	src/ReferenceRobotDesign.cs
+M	src/ReleaseSupport.cs
+M	src/RobotDesignerForm.cs
+M	src/RobotJointControllers.cs
+M	src/RobotModel.cs
+M	src/RobotPoseHistory672.cs
+M	src/RobotReducerKit.cs
+M	src/Ui706Tests.cs
+M	src/Ui707Tests.cs
+M	src/Ui708Tests.cs
+A	src/Ui709Tests.cs
+M	src/UiTextCatalog.cs
+M	src/WorkspaceShell.cs
+M	ДЕРЕВО_ОБНОВЛЕНИЙ.md
+A	docs/updates/patches/7.0.9.patch
+A	docs/updates/files/7.0.9.txt

@@ -1,0 +1,61 @@
+using System;using System.IO;using System.Linq;using System.Collections.Generic;using System.Drawing;
+namespace GearLab {
+ // 7.0.14: передаточное число Micro-планетарного, многоступенчатый вариант, разнесённый вид по порядку сборки.
+ public static class Ui7014Tests {
+  static readonly List<string> lines=new List<string>();static int failures;
+  static void Check(bool ok,string name){lines.Add((ok?"PASS ":"FAIL ")+name);if(!ok)failures++;}
+  static Result Model(Parameters p){var r=Engine.Calculate(Engine.Clone(p));if(r.Valid)r.Model=CadBuilder.Build(r);return r;}
+  static double Zmin(CadPart q){var a=new CadAssembly();a.Parts.Add(q);return a.Bounds()[4];}
+  static PointF[] Move(PointF[] pts,double angle,double cx,double cy){double c=Math.Cos(angle),s=Math.Sin(angle);return pts.Select(v=>new PointF((float)(cx+(v.X-cx)*c-(v.Y-cy)*s),(float)(cy+(v.X-cx)*s+(v.Y-cy)*c))).ToArray();}
+  static double Depth(CadLoop poly,PointF v){var p=poly.Points;double best=double.MaxValue;for(int i=0;i<p.Length;i++){var a=p[i];var b=p[(i+1)%p.Length];double dx=b.X-a.X,dy=b.Y-a.Y,l2=dx*dx+dy*dy,t=l2<1e-12?0:Math.Max(0,Math.Min(1,((v.X-a.X)*dx+(v.Y-a.Y)*dy)/l2));double ex=a.X+dx*t-v.X,ey=a.Y+dy*t-v.Y;best=Math.Min(best,Math.Sqrt(ex*ex+ey*ey));}return best;}
+  // Нижняя ступень k: сателлиты (орбита водила + собственный поворот) против солнца и неподвижного венца, по фазам входа.
+  static double LowerInterference(Result r,int k,int phases){var m=r.Model;var st=r.MicroStages[k];string n=(k+1).ToString();
+   var sunPart=k==0?m.Parts.First(q=>q.Id.Contains("STACK_SUN_1")):m.Parts.First(q=>q.Id.Contains("STACK_CARRIER_HIGH_"+k));var sun=sunPart.Sections.Select(s=>s.Outer).First(o=>!o.Circle).Points;
+   var ring=CadLoop.Polygon(m.Parts.First(q=>q.Id.Contains("STACK_RING_"+n)).Sections.SelectMany(s=>s.Holes).First(h=>!h.Circle).Points);var planets=m.Parts.Where(q=>q.Id.Contains("STACK_PLANET_"+n+"_")).OrderBy(q=>q.Id).Select(q=>q.Sections[0].Outer.Points).ToList();double a=st.P.Module*(st.Z1+st.Zp)/2,worst=0;
+   for(int i=0;i<phases;i++){double th=Engine.Tau*i/phases,carrier=th/st.Actual;var s=CadLoop.Polygon(Move(sun,th,0,0));
+    for(int j=0;j<3;j++){double loc=Engine.Tau*j/3,cx0=a*Math.Cos(loc),cy0=a*Math.Sin(loc),cx=a*Math.Cos(loc+carrier),cy=a*Math.Sin(loc+carrier);double spin=Engine.PlanetAngle(st,th,j)-Engine.PlanetAngle(st,0,j);var pts=Move(planets[j],spin,cx0,cy0).Select(v=>new PointF(v.X-(float)cx0+(float)cx,v.Y-(float)cy0+(float)cy)).ToArray();
+     foreach(var v in pts){if(s.Contains(v.X,v.Y))worst=Math.Max(worst,Depth(s,v));if(!ring.Contains(v.X,v.Y))worst=Math.Max(worst,Depth(ring,v));}}}return worst;}
+  static void Explode(string name,Result r){var m=r.Model;var map=ExplodeLayout.Build(m);
+   var units=m.Parts.Where(q=>!q.Reference&&q.Role!="fastener"&&q.BearingSource==null&&q.PrintWith==null&&q.Sections.Count>0).ToList();
+   bool mono=units.All(a=>units.All(b=>Zmin(a)<Zmin(b)-.5?map[a]<=map[b]+1e-9:true));Check(mono,name+": exploded offsets follow the assembly order (bottom face height)");
+   Check(m.Parts.Where(q=>q.Reference).All(q=>map[q]==0),name+": motor/reference stays in place");
+   Check(m.Parts.Where(q=>q.BearingSource!=null&&m.Parts.Contains(q.BearingSource)).All(q=>Math.Abs(map[q]-map[q.BearingSource])<1e-9)&&m.Parts.Where(q=>q.PrintWith!=null).All(q=>Math.Abs(map[q]-map[m.Parts.First(h=>h.Id==q.PrintWith)])<1e-9),name+": bearing elements and printed-with segments move with their part");
+   var top=units.OrderByDescending(Zmin).First();var bolts=m.Parts.Where(q=>q.Role=="fastener"&&!q.Label.StartsWith("Гайка")&&(q.Id.Contains("TIE")||q.Id.Contains("ROD"))).ToList();var nuts=m.Parts.Where(q=>q.Role=="fastener"&&q.Label.StartsWith("Гайка")).ToList();
+   Check(bolts.Count==0||bolts.Where(b=>Zmin(b)+1>Zmin(top)-30).All(b=>map[b]>=0),name+": tie bolts are lifted out ("+bolts.Count+")");Check(nuts.All(q=>map[q]<map.Where(kv=>kv.Key.Role!="fastener"&&!kv.Key.Reference).Max(kv=>kv.Value)),name+": nuts drop below their part");
+   double spread=units.Max(q=>map[q])-units.Min(q=>map[q]);Check(spread>10,name+": parts spread "+Engine.F(spread)+" mm");}
+  static Parameters Fit(double ratio,int stages){var q=MicroPlanetPreset.Starter();q.PlanetStages=stages;q.Ratio=ratio;Engine.FitOverall(q);return q;}
+  internal static void Dump(Result r,string path,bool exploded){var parts=new List<object>();var map=ExplodeLayout.Build(r.Model);foreach(var q in r.Model.Parts){var mesh=SceneMesher.Build(q,System.Threading.CancellationToken.None);var mm=q.Placement;if(exploded)mm.Translate(new System.Windows.Media.Media3D.Vector3D(0,0,map[q]));var c=q.Color;parts.Add(new Dictionary<string,object>{{"category",q.Role},{"color",string.Format("#{0:x2}{1:x2}{2:x2}",c.R,c.G,c.B)},{"matrix",new[]{mm.M11,mm.M12,mm.M13,mm.M14,mm.M21,mm.M22,mm.M23,mm.M24,mm.M31,mm.M32,mm.M33,mm.M34,mm.OffsetX,mm.OffsetY,mm.OffsetZ,mm.M44}},{"positions",mesh.Points.SelectMany(v=>new[]{Math.Round(v.X,3),Math.Round(v.Y,3),Math.Round(v.Z,3)}).ToArray()},{"indices",mesh.Indices}});}
+   File.WriteAllText(path,new System.Web.Script.Serialization.JavaScriptSerializer{MaxJsonLength=int.MaxValue}.Serialize(new Dictionary<string,object>{{"parts",parts}}));}
+  public static int Run(string folder){Directory.CreateDirectory(folder);
+   try{
+    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    var p=MicroPlanetPreset.Starter();Check(p.PlanetStages==0&&MicroPlanetPreset.Stages(p)==1,"starter: auto stages, 4:1 single stage");
+    // Передаточные числа одной ступени.
+    var ok1=new List<string>();var bad1=new List<string>();for(double i=2;i<=5.001;i+=.25){var q=MicroPlanetPreset.Starter();q.PlanetStages=1;q.Ratio=i;var r=Engine.FitOverall(q)?Engine.Calculate(q):null;if(r!=null&&r.Valid)ok1.Add(Engine.F(i)+"→"+Engine.F(r.Actual));else bad1.Add(Engine.F(i));}
+    lines.Add("INFO 1 stage fits: "+string.Join(", ",ok1)+" | not: "+string.Join(", ",bad1));Check(ok1.Count>=5,"single stage: several ratios selectable ("+ok1.Count+")");
+    for(int n=1;n<=3;n++){var rg=MicroPlanetPreset.Range(MicroPlanetPreset.Starter(),n);lines.Add("INFO range "+n+" stages: "+(rg==null?"—":Engine.F(rg[0])+"…"+Engine.F(rg[1])));}
+    // Быстрые кнопки.
+    foreach(int key in new[]{8,9,20,30,60}){var q=MicroPlanetPreset.Starter();q.PlanetStages=0;q.Ratio=MicroPlanetPreset.Quick(key);bool f=Engine.FitOverall(q);var r=f?Engine.Calculate(q):null;Check(r!=null&&r.Valid,"quick ratio "+MicroPlanetPreset.Quick(key)+":1 → "+(r!=null&&r.Valid?Engine.F(r.Actual)+":1, "+MicroPlanetPreset.Stages(q)+" ступ.":string.Join("|",r==null?new List<string>{"fit failed"}:r.Errors.Take(1))));}
+    // Многоступенчатые.
+    foreach(var target in new[]{new[]{12.0,2},new[]{16.0,2},new[]{50.0,3}}){var q=MicroPlanetPreset.Starter();q.PlanetStages=(int)target[1];q.Ratio=target[0];bool f=Engine.FitOverall(q);string nm="micro planetary "+Engine.F(target[0])+":1, "+(int)target[1]+" stages";Check(f,nm+": autofit");if(!f)continue;
+     var r=Model(q);Check(r.Valid&&r.Model!=null&&r.Model.Valid,nm+": builds "+string.Join("|",r.Errors.Concat(r.Model==null?new List<string>():r.Model.Errors).Take(2)));if(r.Model==null||!r.Model.Valid)continue;var m=r.Model;
+     double prod=r.MicroStages.Aggregate(1.0,(acc,s)=>acc*s.Actual)*r.Z2/r.Z1;Check(r.MicroStages.Count==(int)target[1]-1&&Math.Abs(prod-r.Actual)<1e-9&&Math.Abs(r.Actual/target[0]-1)*100<=q.RatioTolerance+1e-9,nm+": i = "+string.Join(" × ",r.MicroStages.Select(s=>Engine.F(s.Actual)))+" × "+Engine.F((double)r.Z2/r.Z1)+" = "+Engine.F(r.Actual)+" ("+string.Join("; ",r.MicroStages.Select(s=>s.Z1+"/"+s.Zp+"/"+s.Z2+" m"+Engine.F(s.P.Module)))+"; out "+r.Z1+"/"+r.Zp+"/"+r.Z2+" m"+Engine.F(q.Module)+")");
+     int L=r.MicroStages.Count;Func<string,int> c=id=>m.Parts.Count(x=>x.Id.Contains(id));
+     Check(c("STACK_SUN_1")==1&&c("STACK_RING_")==L&&c("STACK_PLANET_")==3*L&&c("STACK_PIN_")==3*L&&c("STACK_CARRIER_LOW_")==L&&c("STACK_CARRIER_HIGH_")==L&&c("STACK_SEG_")==6*L&&c("STACK_TIE_ROD")==0&&c("STACK_NUT")==0&&c("MOTOR_SCREW")==4&&c("MICRO_STACK_BASE")==1&&c("MICRO_PLANET_")==3,nm+": parts — sun on motor shaft, "+L+" ring(s), 3 planets + 3 pins per stage, carrier halves with segments and printed planet axles, 4 through motor screws (7.0.20)");
+     for(int k=0;k<L;k++){double inter=LowerInterference(r,k,72);Check(inter<=.03,nm+": stage "+(k+1)+" mesh over a full turn, max penetration "+Engine.F(inter)+" mm");}
+     var shaft=m.Parts.First(x=>x.Id.Contains("SUN_SHAFT"));var deck=m.Parts.First(x=>x.Id.Contains("MICRO_FIXED_BASE"));Check(!shaft.Sections[0].Outer.Circle&&shaft.Sections[0].Outer.Points.Length==6&&m.Parts.Any(x=>x.Id.Contains("STACK_CARRIER_HIGH_"+L))&&!shaft.Sections.SelectMany(x=>x.Holes).Any(h=>Math.Abs(h.X)<1e-6&&Math.Abs(h.Y)<1e-6),nm+": output-stage sun shaft plugs into the last carrier with a hex (no motor bore)");
+     double zD=deck.Sections.Min(x=>x.Bottom),hs=MicroPlanetPreset.LowerHeight(q);double lift=MicroPlanetPreset.StackScrew(q,L)[0];Check(Math.Abs(zD-(4+lift+L*hs))<1e-6&&m.Parts.Where(x=>x.Id.Contains("STACK_RING_")).All(x=>x.Sections.Max(y=>y.Top)<=zD+1e-6),nm+": deck at Z "+Engine.F(zD)+" above "+L+" stage block(s) of "+Engine.F(hs)+" mm + lift "+Engine.F(lift)+" mm");
+     var kinds=m.Parts.ToDictionary(x=>x.Id,x=>PartMotion.Bind(r,x).Kind);Check(kinds.Where(k=>k.Key.Contains("STACK_SUN_1")).All(k=>k.Value=="input")&&kinds.Where(k=>k.Key.Contains("STACK_PLANET_")).All(k=>k.Value=="mpPlanet")&&kinds.Where(k=>k.Key.Contains("STACK_CARRIER")||k.Key.Contains("STACK_SEG")||k.Key.Contains("STACK_PIN")||k.Key.Contains("SUN_SHAFT")).All(k=>k.Value=="mpCarrier")&&kinds.Where(k=>k.Key.Contains("STACK_RING_")).All(k=>k.Value==null||k.Value=="fixed"),nm+": animation kinds (carriers rotate, rings fixed)");
+     var sm=PartMotion.Bind(r,shaft);var at=sm.At(Engine.Tau,0);double ang=Math.Atan2(at.M12,at.M11);double expect=Engine.Tau/r.MicroStages.Aggregate(1.0,(acc,s)=>acc*s.Actual);Check(Math.Abs(Math.Atan2(Math.Sin(ang-expect),Math.Cos(ang-expect)))<1e-6,nm+": output sun turns 1/"+Engine.F(Engine.Tau/expect)+" of the input");
+     string zip=Path.Combine(folder,"stack-"+(int)target[0]+".zip");PrintExport.Zip(PrintExport.Select(m,null),zip);using(var z=System.IO.Compression.ZipFile.OpenRead(zip)){var stl=z.Entries.Where(e=>e.FullName.EndsWith(".stl")).Select(e=>e.FullName).ToList();Check(!stl.Any(s=>s.Contains("SEG"))&&stl.Count(s=>s.Contains("STACK_PLANET"))==3*L&&stl.Any(s=>s.Contains("STACK_SUN_1"))&&stl.Count(s=>s.Contains("STACK_RING"))==L&&stl.Any(s=>s.Contains("MICRO_STACK_BASE")),nm+": print ZIP "+stl.Count+" STL (segments merged into carrier halves)");}
+     Explode(nm,r);}
+    // Разнесённый вид — одноступенчатый, циклоида, обычный планетарный.
+    Explode("micro planetary 4:1",Model(p));var cyc=Model(MicroPreset.Starter());Explode("micro cycloid",cyc);var std=Engine.Starter(3);Engine.FitOverall(std);var rs=Model(std);if(rs.Model!=null&&rs.Model.Valid)Explode("standard planetary",rs);
+    var mp=Model(p);var map=ExplodeLayout.Build(mp.Model);Func<string,double> off=id=>map[mp.Model.Parts.First(x=>x.Id.Contains(id))];
+    lines.Add("INFO offsets: "+string.Join(", ",new[]{"MICRO_FIXED_BASE","MICRO_CASE_WALL","MICRO_PLANET_1","MICRO_FIXED_FRONT","FRAME_TIE_ROD","FRAME_NUT","SUN_SHAFT","PLANET_ROLLER"}.Select(i=>i+"="+Engine.F(off(i)))));
+    Check(off("MICRO_FIXED_BASE")<off("MICRO_CASE_WALL")&&off("MICRO_CASE_WALL")<off("MICRO_PLANET_1")&&off("MICRO_PLANET_1")<off("MICRO_FIXED_FRONT")&&off("MICRO_FIXED_FRONT")<off("FRAME_TIE_ROD")&&off("FRAME_NUT")<off("MICRO_FIXED_BASE")+1e-9,"micro planetary exploded order: base < case < planets < plate < tie bolts; nuts under the base");
+    foreach(var pair in new[]{new{N="p4",R=Model(p)},new{N="p50",R=Model(Fit(50,3))},new{N="cyc",R=cyc}}){if(pair.R.Model==null)continue;Dump(pair.R,Path.Combine(folder,"explode-"+pair.N+".json"),true);Dump(pair.R,Path.Combine(folder,"assembled-"+pair.N+".json"),false);}
+    lines.Add((failures==0?"PASS ":"FAIL ")+lines.Count+" assertions");File.WriteAllLines(Path.Combine(folder,"ui7014-results.txt"),lines);return failures==0?0:1;}
+   catch(Exception ex){lines.Add("ERROR "+ex);File.WriteAllLines(Path.Combine(folder,"ui7014-results.txt"),lines);return 1;}}
+ }
+}

@@ -19,12 +19,15 @@ namespace GearLab {
  public sealed class GearViewerControl:F.UserControl {
 
   public readonly WpfScene Scene=new WpfScene();readonly ElementHost host=new ElementHost();readonly F.TreeView tree=new ComponentTree();readonly F.TextBox search=new F.TextBox();readonly F.ComboBox cutAxis=new EditorComboBox();readonly F.TrackBar cutPosition=new EditorTrackBar();readonly F.CheckBox reverse=new F.CheckBox();readonly F.Label cutLabel=new F.Label();readonly F.Timer cutDelay=new F.Timer();readonly F.CheckBox moveParts=new F.CheckBox();readonly F.Label selectedPart=new F.Label();readonly SafeNumber[] placement=new SafeNumber[3];bool syncingPlacement;bool syncing;Result result;bool pendingHide;public event Action VisibilityChanged;F.SplitContainer layout;// 6.10.0: в узких вкладках панель компонентов скрыта — место отдаётся модели.
-  public bool SidePanelVisible{get{return layout==null||!layout.Panel2Collapsed;}set{if(layout!=null)layout.Panel2Collapsed=!value;}}
+  public bool SidePanelVisible{get{return layout==null||!layout.Panel2Collapsed;}set{if(layout!=null){layout.Panel2Collapsed=!value;KeepSide();}}}
+  SidePanelKeeper keeper;
+  public int SideWidth{get{return layout==null||layout.Panel2Collapsed?0:layout.Width-layout.SplitterDistance-layout.SplitterWidth;}}
+  internal void KeepSide(){if(keeper!=null)keeper.Keep();}
   
 
   public GearViewerControl(){
 
-   BackColor=Color.FromArgb(246,249,252);Dock=F.DockStyle.Fill;var split=new F.SplitContainer{Size=new Size(850,600),SplitterDistance=600,Dock=F.DockStyle.Fill,FixedPanel=F.FixedPanel.Panel2,Panel1MinSize=100,Panel2MinSize=210,SplitterWidth=5};layout=split;Controls.Add(split);host.Dock=F.DockStyle.Fill;host.Child=Scene.Root;split.Panel1.Controls.Add(host);
+   BackColor=Color.FromArgb(246,249,252);Dock=F.DockStyle.Fill;var split=new F.SplitContainer{Size=new Size(850,600),SplitterDistance=600,Dock=F.DockStyle.Fill,FixedPanel=F.FixedPanel.Panel2,Panel1MinSize=100,Panel2MinSize=210,SplitterWidth=5};layout=split;Controls.Add(split);/* 7.0.19: правая панель держит свою ширину при любом размере окна; модель забирает остальное */keeper=new SidePanelKeeper(split,245);VisibleChanged+=(a,b)=>KeepSide();host.Dock=F.DockStyle.Fill;host.Child=Scene.Root;split.Panel1.Controls.Add(host);
 
    var panel=new F.FlowLayoutPanel{Dock=F.DockStyle.Fill,FlowDirection=F.FlowDirection.TopDown,WrapContents=false,AutoScroll=true,Padding=new F.Padding(8),BackColor=Color.FromArgb(237,243,248)};split.Panel2.Controls.Add(panel);panel.Controls.Add(new F.Label{Text="КОМПОНЕНТЫ",Width=215,Height=24,Font=new Font("Segoe UI",10,FontStyle.Bold)});
 
@@ -62,7 +65,7 @@ namespace GearLab {
 
   }
 
-  void SyncPlacement(){syncingPlacement=true;try{var node=Scene.Nodes.FirstOrDefault(n=>n.Part.Id==Scene.SelectedId);selectedPart.Text=node==null?"Выберите деталь в сцене или дереве":node.Part.Label;var v=Scene.Offset(Scene.SelectedId);for(int i=0;i<3;i++){placement[i].Enabled=node!=null&&Scene.Ready;placement[i].Commit((decimal)(i==0?v.X:i==1?v.Y:v.Z));}}finally{syncingPlacement=false;}}
+  void SyncPlacement(){syncingPlacement=true;try{var node=Scene.Nodes.FirstOrDefault(n=>n.Part.Id==Scene.SelectedId);selectedPart.Text=node==null?"Выберите деталь в сцене или дереве":PartUnits.Label(Scene.UnitNodes(node.Part.Id).Select(n=>n.Part));var v=Scene.Offset(Scene.SelectedId);for(int i=0;i<3;i++){placement[i].Enabled=node!=null&&Scene.Ready;placement[i].Commit((decimal)(i==0?v.X:i==1?v.Y:v.Z));}}finally{syncingPlacement=false;}}
 
   static F.Button Button(string text,int width,Action action){var b=new F.Button{Text=text,Width=width,Height=28,Margin=new F.Padding(0,0,4,3)};b.Click+=(s,e)=>action();return b;}
 
@@ -80,15 +83,18 @@ namespace GearLab {
 
   void Changed(){pendingHide=HousingHidden;Scene.HideHousing=false;Scene.RefreshVisibility();SyncChecks();if(VisibilityChanged!=null)VisibilityChanged();}
 
-  void SyncChecks(){if(syncing)return;syncing=true;try{foreach(F.TreeNode group in tree.Nodes){foreach(F.TreeNode node in group.Nodes)node.Checked=!Scene.Hidden.Contains((string)node.Tag);group.Checked=Ids(group).All(id=>!Scene.Hidden.Contains(id));}}finally{syncing=false;}}
+  void SyncChecks(){if(syncing)return;syncing=true;try{foreach(F.TreeNode group in tree.Nodes){foreach(F.TreeNode node in group.Nodes)node.Checked=Ids(node).All(id=>!Scene.Hidden.Contains(id));group.Checked=Ids(group).All(id=>!Scene.Hidden.Contains(id));}}finally{syncing=false;}}
 
-  void RebuildTree(){if(syncing)return;syncing=true;tree.BeginUpdate();string selected=tree.SelectedNode==null?null:tree.SelectedNode.Tag as string;string top=tree.TopNode==null?null:tree.TopNode.Tag as string;var expanded=new HashSet<string>(tree.Nodes.Cast<F.TreeNode>().Where(n=>n.IsExpanded).Select(n=>(string)n.Tag));bool first=tree.Nodes.Count==0;tree.Nodes.Clear();F.TreeNode selectedNode=null,topNode=null;string query=search.Text.Trim();foreach(var group in Parts().GroupBy(Group)){var root=new F.TreeNode(group.Key){Tag="@"+group.Key};foreach(var part in group){if(query.Length>0&&part.Label.IndexOf(query,StringComparison.CurrentCultureIgnoreCase)<0&&part.Id.IndexOf(query,StringComparison.OrdinalIgnoreCase)<0)continue;var n=new F.TreeNode(part.Label){Tag=part.Id,Checked=!Scene.Hidden.Contains(part.Id),ToolTipText=part.Label+" · "+part.Id};root.Nodes.Add(n);if((string)n.Tag==selected)selectedNode=n;if((string)n.Tag==top)topNode=n;}if(root.Nodes.Count==0)continue;root.Checked=root.Nodes.Cast<F.TreeNode>().All(n=>n.Checked);tree.Nodes.Add(root);if((string)root.Tag==selected)selectedNode=root;if((string)root.Tag==top)topNode=root;if(first||query.Length>0||expanded.Contains((string)root.Tag))root.Expand();}tree.ShowNodeToolTips=true;if(selectedNode!=null)tree.SelectedNode=selectedNode;if(topNode!=null)tree.TopNode=topNode;tree.EndUpdate();syncing=false;}
+  void RebuildTree(){if(syncing)return;syncing=true;tree.BeginUpdate();string selected=tree.SelectedNode==null?null:tree.SelectedNode.Tag as string;string top=tree.TopNode==null?null:tree.TopNode.Tag as string;var expanded=new HashSet<string>(tree.Nodes.Cast<F.TreeNode>().Where(n=>n.IsExpanded).Select(n=>(string)n.Tag));bool first=tree.Nodes.Count==0;tree.Nodes.Clear();F.TreeNode selectedNode=null,topNode=null;string query=search.Text.Trim();foreach(var group in Units().GroupBy(u=>Group(PartUnits.Leader(u)))){var root=new F.TreeNode(group.Key){Tag="@"+group.Key};foreach(var unit in group){var part=PartUnits.Leader(unit);string label=PartUnits.Label(unit);if(query.Length>0&&!unit.Any(q=>q.Label.IndexOf(query,StringComparison.CurrentCultureIgnoreCase)>=0||q.Id.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0)&&label.IndexOf(query,StringComparison.CurrentCultureIgnoreCase)<0)continue;string tag=unit[0].Id;var n=new F.TreeNode(label){Tag=tag,Checked=unit.All(q=>!Scene.Hidden.Contains(q.Id)),ToolTipText=label+(unit.Count>1?"\n"+string.Join("\n",unit.Select(q=>q.Label)):" · "+part.Id)};root.Nodes.Add(n);if((string)n.Tag==selected)selectedNode=n;if((string)n.Tag==top)topNode=n;}if(root.Nodes.Count==0)continue;root.Checked=root.Nodes.Cast<F.TreeNode>().All(n=>n.Checked);tree.Nodes.Add(root);if((string)root.Tag==selected)selectedNode=root;if((string)root.Tag==top)topNode=root;if(first||query.Length>0||expanded.Contains((string)root.Tag))root.Expand();}tree.ShowNodeToolTips=true;if(selectedNode!=null)tree.SelectedNode=selectedNode;if(topNode!=null)tree.TopNode=topNode;tree.EndUpdate();syncing=false;}
 
-  IEnumerable<string> Ids(F.TreeNode node){string key=node.Tag as string;if(key==null)return Enumerable.Empty<string>();if(key.StartsWith("@"))return Parts().Where(p=>Group(p)==key.Substring(1)).Select(p=>p.Id);return new[]{key};}
+  // 7.0.19: в дереве один пункт на узел: подшипник целиком, деталь вместе с напечатанными с ней приливами, мотор из STEP.
+  List<List<CadPart>> Units(){var order=new List<string>();var map=new Dictionary<string,List<CadPart>>();foreach(var p in Parts()){string k=PartUnits.Key(p);List<CadPart> list;if(!map.TryGetValue(k,out list)){list=new List<CadPart>();map[k]=list;order.Add(k);}list.Add(p);}return order.Select(k=>map[k]).ToList();}
+
+  IEnumerable<string> Ids(F.TreeNode node){string key=node.Tag as string;if(key==null)return Enumerable.Empty<string>();if(key.StartsWith("@"))return Units().Where(u=>Group(PartUnits.Leader(u))==key.Substring(1)).SelectMany(u=>u).Select(p=>p.Id);var part=Parts().FirstOrDefault(p=>p.Id==key);if(part==null)return new[]{key};string unit=PartUnits.Key(part);return Parts().Where(p=>PartUnits.Key(p)==unit).Select(p=>p.Id).ToList();}
 
   void Checked(object sender,F.TreeViewEventArgs e){if(syncing)return;foreach(string id in Ids(e.Node)){if(e.Node.Checked)Scene.Hidden.Remove(id);else Scene.Hidden.Add(id);}pendingHide=HousingHidden;Changed();}
 
-  void SelectNode(string id){if(id==null){tree.SelectedNode=null;return;}foreach(F.TreeNode group in tree.Nodes)foreach(F.TreeNode node in group.Nodes)if((string)node.Tag==id){tree.SelectedNode=node;node.EnsureVisible();return;}}
+  void SelectNode(string id){if(id==null){tree.SelectedNode=null;return;}foreach(F.TreeNode group in tree.Nodes)foreach(F.TreeNode node in group.Nodes)if((string)node.Tag==id||Ids(node).Contains(id)){tree.SelectedNode=node;node.EnsureVisible();return;}}
 
   int Axis{get{return cutAxis.SelectedIndex==1?2:cutAxis.SelectedIndex==2?1:cutAxis.SelectedIndex==3?0:-1;}}
 
@@ -106,3 +112,14 @@ namespace GearLab {
 
 }
 
+
+namespace GearLab {
+ // 7.0.19: держит ширину правой (второй) панели SplitContainer. FixedPanel сам по себе ломается, если контейнер хоть раз
+ // был уже суммы минимальных размеров панелей (свёрнутое окно, вкладка до первого показа): после этого расширение окна
+ // уходило в правую панель, а 3D-вид оставался узким. Ширину меняет только перетаскивание разделителя пользователем.
+ public sealed class SidePanelKeeper {
+  readonly System.Windows.Forms.SplitContainer split;public int Width;bool setting,user;
+  public SidePanelKeeper(System.Windows.Forms.SplitContainer split,int width){this.split=split;Width=width;split.SplitterMoving+=(a,b)=>user=true;split.SplitterMoved+=(a,b)=>{if(user&&!setting)Width=Math.Max(split.Panel2MinSize,Math.Min(700,split.Width-split.SplitterDistance-split.SplitterWidth));user=false;};split.SizeChanged+=(a,b)=>Keep();split.HandleCreated+=(a,b)=>Keep();split.VisibleChanged+=(a,b)=>Keep();}
+  public void Keep(){var s=split;if(s.Panel2Collapsed||!s.IsHandleCreated)return;int min=s.Panel1MinSize+s.Panel2MinSize+s.SplitterWidth;if(s.Width<min)return;int d=Math.Max(s.Panel1MinSize,Math.Min(s.Width-s.Panel2MinSize-s.SplitterWidth,s.Width-Width-s.SplitterWidth));if(Math.Abs(s.SplitterDistance-d)<=1)return;setting=true;try{s.SplitterDistance=d;}catch(InvalidOperationException){}finally{setting=false;}}
+ }
+}

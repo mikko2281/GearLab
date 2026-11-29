@@ -38,6 +38,12 @@ namespace GearLab {
 
  public class CadPart {public string MaterialName,MaterialSource,MaterialKind,MaterialColor,MaterialFinish;public double MaterialDensity;public bool SectionUnion;public double BearingRequestedBall;public int BearingRequestedCount;public AnalyticSolid Analytic;public CadPart BearingSource;public int BearingElement;public double BearingPitch,BearingBall;public double[] PrintAngles;public string Id,Label,Role,Note;public Color Color;public bool Reference;public Matrix3D Placement=Matrix3D.Identity;public ParametricLoft Loft;public SceneMesh MeshOverride;public string NativeStep;public double NativeVolume=-1;public Point3D NativeCentre;public List<CadSection> Sections=new List<CadSection>();public CadPart(string id,string label,string role,Color color){Id=id;Label=label;Role=role;Color=color;}
 
+  // 7.0.6: труба, протянутая по ломаной со скруглениями: [Rнаружн, Rвнутр, Rскругл, x0,y0,z0, x1,y1,z1, …] — для точного STEP.
+  public double[] Pipe;
+  // 7.0.7: исходный Id детали редуктора, когда деталь переименована при вставке в робот.
+  public string SourceId;
+  // 7.0.13: печатается одним STL вместе с деталью-хозяином (сегменты водила Micro-планетарного с основанием и плитой).
+  public string PrintWith;
   public CadPart WithPlacement(Matrix3D placement){var copy=(CadPart)MemberwiseClone();copy.Placement=placement;return copy;}
   public double Volume(){if(NativeStep!=null&&NativeVolume>=0)return NativeVolume;return MeshOverride==null?Sections.Sum(s=>(s.Outer.SurfaceArea()-s.Holes.Sum(h=>h.SurfaceArea()))*(s.Top-s.Bottom)):Math.Abs(MeshOverride.SignedVolume());}
 

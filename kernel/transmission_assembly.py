@@ -34,6 +34,34 @@ def generate(request, k):
         op.Build()
         if not op.IsDone(): raise ValueError('Loft failed')
         return k.checked(op.Shape())
+    def pipe(spec):
+        # 7.0.6: hollow tube swept along a polyline with filleted corners (exact cylinders and tori).
+        from OCP.GC import GC_MakeArcOfCircle, GC_MakeSegment
+        from OCP.BRepOffsetAPI import BRepOffsetAPI_MakePipe
+        pts=spec['Points'];fillet=float(spec['Fillet']);ro=float(spec['Outer']);ri=float(spec['Inner'])
+        if not 2<=len(pts)<=64 or not 0<ri<ro<=500 or fillet<=0:raise ValueError('Invalid pipe')
+        P=[k.gp_Pnt(*map(float,q)) for q in pts]
+        def sub(a,b):return (a.X()-b.X(),a.Y()-b.Y(),a.Z()-b.Z())
+        def unit(v):l=math.sqrt(sum(c*c for c in v));return tuple(c/l for c in v)
+        def move(p,v,t):return k.gp_Pnt(p.X()+v[0]*t,p.Y()+v[1]*t,p.Z()+v[2]*t)
+        edges=[];cur=P[0]
+        for i in range(1,len(P)-1):
+            d0=unit(sub(P[i],P[i-1]));d1=unit(sub(P[i+1],P[i]));cos=max(-1.0,min(1.0,sum(a*b for a,b in zip(d0,d1))));theta=math.acos(cos)
+            if theta<1e-4:continue
+            t=min(fillet*math.tan(theta/2),P[i].Distance(P[i-1])*.999,P[i].Distance(P[i+1])*.999);a=move(P[i],d0,-t);b=move(P[i],d1,t)
+            n=unit(tuple(d1[j]-d0[j]*cos for j in range(3)));rad=t/math.tan(theta/2);c=move(a,n,rad)
+            bis=unit(tuple(P[i].Coord(j+1)-c.Coord(j+1) for j in range(3)));mid=move(c,bis,rad)
+            if cur.Distance(a)>1e-6:edges.append(k.BRepBuilderAPI_MakeEdge(GC_MakeSegment(cur,a).Value()).Edge())
+            edges.append(k.BRepBuilderAPI_MakeEdge(GC_MakeArcOfCircle(a,mid,b).Value()).Edge());cur=b
+        if cur.Distance(P[-1])>1e-6:edges.append(k.BRepBuilderAPI_MakeEdge(GC_MakeSegment(cur,P[-1]).Value()).Edge())
+        w=k.BRepBuilderAPI_MakeWire()
+        for e in edges:w.Add(e)
+        d=unit(sub(P[1],P[0]));ax=k.gp_Ax2(P[0],k.gp_Dir(*d))
+        outer=k.BRepBuilderAPI_MakeWire(k.BRepBuilderAPI_MakeEdge(k.gp_Circ(ax,ro)).Edge()).Wire();inner=k.BRepBuilderAPI_MakeWire(k.BRepBuilderAPI_MakeEdge(k.gp_Circ(ax,ri)).Edge()).Wire()
+        face=k.BRepBuilderAPI_MakeFace(outer);face.Add(k.TopoDS.Wire(inner.Reversed()))
+        op=BRepOffsetAPI_MakePipe(w.Wire(),face.Face());op.Build()
+        if not op.IsDone():raise ValueError('Pipe sweep failed')
+        return k.checked(op.Shape())
     results=[]; report=[]
     for item in spec:
         key=hashlib.sha256(json.dumps(item,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -44,6 +72,8 @@ def generate(request, k):
                 reader=k.STEPControl_Reader()
                 if reader.ReadFile(str(path))!=k.IFSelect_RetDone:raise ValueError('Native STEP import failed')
                 reader.TransferRoots();shape=k.checked(reader.OneShape())
+            elif item.get('Pipe'):
+                shape=pipe(item['Pipe'])
             elif item.get('Analytic'):
                 from OCP.BRepPrimAPI import BRepPrimAPI_MakeSphere, BRepPrimAPI_MakeRevol
                 from OCP.gp import gp_Ax1

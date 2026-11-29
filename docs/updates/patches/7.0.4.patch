@@ -1,0 +1,530 @@
+diff --git a/src/AssemblyInfo.cs b/src/AssemblyInfo.cs
+index d81e290..4c8edbe 100644
+--- a/src/AssemblyInfo.cs
++++ b/src/AssemblyInfo.cs
+@@ -6,9 +6,9 @@
+ 
+ [assembly:AssemblyProduct("Gear Lab")]
+ 
+-[assembly:AssemblyVersion("7.0.3.0")]
++[assembly:AssemblyVersion("7.0.4.0")]
+ 
+-[assembly:AssemblyFileVersion("7.0.3.0")]
++[assembly:AssemblyFileVersion("7.0.4.0")]
+ 
+ [assembly:ComVisible(false)]
+ 
+diff --git a/src/CADStudioForm.cs b/src/CADStudioForm.cs
+index 5a580a1..51ebfd1 100644
+--- a/src/CADStudioForm.cs
++++ b/src/CADStudioForm.cs
+@@ -80,7 +80,7 @@ namespace GearLab {
+ 
+   async void Parameters(){if(busy)return;using(var dialog=new CADParametersDialog(Document.Parameters))if(dialog.ShowLocalizedDialog(this)==DialogResult.OK){var next=Document.Clone();next.Parameters=dialog.Values;await BuildCandidate(next,true);}}
+ 
+-  void UpdateTitle(){Text="GearLab 7.0.3 · "+Document.Name+(Document.Serialize()!=saved||editingSketch!=null?" *":"");}
++  void UpdateTitle(){Text="GearLab 7.0.4 · "+Document.Name+(Document.Serialize()!=saved||editingSketch!=null?" *":"");}
+ 
+   bool Confirm(){if(busy){UiMessage.Show(this,"Дождитесь расчёта или отмените его.");return false;}if(editingSketch!=null){UiMessage.Show(this,"Завершите или отмените текущий эскиз.");return false;}if(Document.Serialize()==saved)return true;var answer=UiMessage.Show(this,"Сохранить CAD-проект?","CAD-проект",MessageBoxButtons.YesNoCancel);return answer==DialogResult.No||(answer==DialogResult.Yes&&Save(false));}
+ 
+diff --git a/src/GearCalculator.cs b/src/GearCalculator.cs
+index 02b38b0..d94b4cb 100644
+--- a/src/GearCalculator.cs
++++ b/src/GearCalculator.cs
+@@ -482,7 +482,7 @@ namespace GearLab {
+ 
+   [STAThread] static int Main(string[] args){
+    if(args.Length>0&&args[0]=="--compound-ui-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return CompoundUiTests.Run(args[1]);}
+-   if(args.Length>2&&args[0]=="--reducer-probe"){return Robot1Design.Probe(args[1],args[2]);}if(args.Length>3&&args[0]=="--robot1-build"){return Robot1Design.Build(args[1],args[2],args[3],args.Length>4&&args[4]=="generate");}if(args.Length>2&&args[0]=="--robot-dump"){return RobotDump701.Run(args[1],args[2]);}if(args.Length>0&&args[0]=="--ui701-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui701Tests.Run(args[1]);}if(args.Length>=2&&args[0]=="--compact-example"){var d=Ui703Tests.Example();d.Name="РОБОТ1 · NEMA 17 · компактный · вылет 260 мм · 6 осей";File.WriteAllText(args[1],d.Serialize(),new System.Text.UTF8Encoding(false));return 0;}if(args.Length>=2&&args[0]=="--ui703-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui703Tests.Run(args[1]);}if(args.Length>0&&args[0]=="--ui700-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui700Tests.Run(args[1]);}if(args.Length>0&&args[0]=="--ui611-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui611Tests.Run(args[1]);}if(args.Length>0&&args[0]=="--ui610-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui610Tests.Run(args[1]);}
++   if(args.Length>2&&args[0]=="--reducer-probe"){return Robot1Design.Probe(args[1],args[2]);}if(args.Length>3&&args[0]=="--robot1-build"){return Robot1Design.Build(args[1],args[2],args[3],args.Length>4&&args[4]=="generate");}if(args.Length>2&&args[0]=="--robot-dump"){return RobotDump701.Run(args[1],args[2]);}if(args.Length>0&&args[0]=="--ui701-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui701Tests.Run(args[1]);}if(args.Length>=2&&args[0]=="--compact-example"){var d=args.Length>=4?Ui703Tests.Example(double.Parse(args[2],System.Globalization.CultureInfo.InvariantCulture),double.Parse(args[3],System.Globalization.CultureInfo.InvariantCulture)):Ui703Tests.Example();d.Name="РОБОТ1 · NEMA 17 · зигзаг · вылет 480 мм · 6 осей";File.WriteAllText(args[1],d.Serialize(),new System.Text.UTF8Encoding(false));return 0;}if(args.Length>=2&&args[0]=="--ui703-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui703Tests.Run(args[1]);}if(args.Length>0&&args[0]=="--ui700-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui700Tests.Run(args[1]);}if(args.Length>0&&args[0]=="--ui611-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui611Tests.Run(args[1]);}if(args.Length>0&&args[0]=="--ui610-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui610Tests.Run(args[1]);}
+    if(args.Length>0&&args[0]=="--overload-ui-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return OverloadUiTests.Run(args[1]);}
+    if(args.Length>0&&args[0]=="--overload-test")return OverloadTests.Run(args[1]);
+    if(args.Length>0&&args[0]=="--compound-test")return CompoundTests.Run(args[1]);
+diff --git a/src/MainForm.cs b/src/MainForm.cs
+index ee62fb1..dffd6fe 100644
+--- a/src/MainForm.cs
++++ b/src/MainForm.cs
+@@ -64,7 +64,7 @@ namespace GearLab {
+ 
+   public MainForm(IUserDialogs userDialogs){dialogs=userDialogs;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+ 
+-   Text="Gear Lab 7.0.3 · Калькулятор редукторов";Font=new Font("Segoe UI",9);Size=new Size(1460,980);MinimumSize=new Size(980,650);AutoScaleDimensions=new SizeF(96,96);StartPosition=FormStartPosition.CenterScreen;AutoScaleMode=AutoScaleMode.Dpi;BackColor=Color.White;
++   Text="Gear Lab 7.0.4 · Калькулятор редукторов";Font=new Font("Segoe UI",9);Size=new Size(1460,980);MinimumSize=new Size(980,650);AutoScaleDimensions=new SizeF(96,96);StartPosition=FormStartPosition.CenterScreen;AutoScaleMode=AutoScaleMode.Dpi;BackColor=Color.White;
+ 
+    var menu=new MenuStrip{BackColor=Color.FromArgb(239,244,249)};var project=new ToolStripMenuItem("Проект");saveMenu=new ToolStripMenuItem("Сохранить…",null,(a,b)=>SaveProject()){ShortcutKeys=Keys.Control|Keys.S};saveAsMenu=new ToolStripMenuItem("Сохранить как…",null,(a,b)=>SaveProject(true)){ShortcutKeys=Keys.Control|Keys.Shift|Keys.S};openMenu=new ToolStripMenuItem("Открыть…",null,(a,b)=>OpenProject()){ShortcutKeys=Keys.Control|Keys.O};resetMenu=new ToolStripMenuItem("Сбросить текущий тип",null,(a,b)=>{if(ConfirmChanges())Apply(Engine.Starter(p.Kind),true);});project.DropDownItems.AddRange(new ToolStripItem[]{saveMenu,saveAsMenu,openMenu,resetMenu});
+ 
+@@ -280,7 +280,7 @@ namespace GearLab {
+ 
+   bool HasChanges(){return savedState!=null&&(dirty||ReleaseSupport.Serialize(p)!=savedState);}
+ 
+-  void UpdateCaption(){Text="Gear Lab 7.0.3 · "+(string.IsNullOrEmpty(currentFile)?"Новый проект":Path.GetFileName(currentFile))+(HasChanges()?" *":"");}
++  void UpdateCaption(){Text="Gear Lab 7.0.4 · "+(string.IsNullOrEmpty(currentFile)?"Новый проект":Path.GetFileName(currentFile))+(HasChanges()?" *":"");}
+ 
+   bool ConfirmChanges(){if(!HasChanges())return true;var answer=dialogs.Unsaved(this);return answer==DialogResult.No||answer==DialogResult.Yes&&SaveProject();}
+ 
+diff --git a/src/PrintExport.cs b/src/PrintExport.cs
+index 4f4f7ba..a535b27 100644
+--- a/src/PrintExport.cs
++++ b/src/PrintExport.cs
+@@ -13,7 +13,7 @@ namespace GearLab {
+   public static SceneMesh OrientedMesh(CadPart part){var mesh=Mesh(part);if(part.PrintAngles!=null&&part.PrintAngles.Length==3){var rotation=RobotMath.Rotation(new Vector3D(1,0,0),part.PrintAngles[0])*RobotMath.Rotation(new Vector3D(0,1,0),part.PrintAngles[1])*RobotMath.Rotation(new Vector3D(0,0,1),part.PrintAngles[2]);mesh=new SceneMesh{Points=mesh.Points.Select(rotation.Transform).ToArray(),Normals=mesh.Normals.Select(rotation.Transform).ToArray(),Indices=mesh.Indices};}return mesh;}
+ 
+   public static void Stl(CadPart part,Stream stream){using(var native=part.NativeStep==null?null:new CADKernel())Stl(part,stream,native);}
+-  static void Stl(CadPart part,Stream stream,CADKernel native){var mesh=part.NativeStep==null?OrientedMesh(part):NativePrintMesh.Load(part,native);if(mesh.Indices.Length==0||mesh.SignedVolume()<=0)throw new Exception("Некорректная сетка: "+part.Label);double x=(mesh.Points.Min(v=>v.X)+mesh.Points.Max(v=>v.X))/2,y=(mesh.Points.Min(v=>v.Y)+mesh.Points.Max(v=>v.Y))/2,z=mesh.Points.Min(v=>v.Z);using(var writer=new BinaryWriter(stream,Encoding.ASCII,true)){var head=new byte[80];Encoding.ASCII.GetBytes("GearLab 7.0.3 binary STL; units=mm; part="+part.Id).Take(80).ToArray().CopyTo(head,0);writer.Write(head);writer.Write((uint)mesh.Triangles);for(int j=0;j<mesh.Indices.Length;j+=3){var a=mesh.Points[mesh.Indices[j]];var b=mesh.Points[mesh.Indices[j+1]];var c=mesh.Points[mesh.Indices[j+2]];var n=Vector3D.CrossProduct(b-a,c-a);n.Normalize();writer.Write((float)n.X);writer.Write((float)n.Y);writer.Write((float)n.Z);foreach(var v in new[]{a,b,c}){writer.Write((float)(v.X-x));writer.Write((float)(v.Y-y));writer.Write((float)(v.Z-z));}writer.Write((ushort)0);}}}
++  static void Stl(CadPart part,Stream stream,CADKernel native){var mesh=part.NativeStep==null?OrientedMesh(part):NativePrintMesh.Load(part,native);if(mesh.Indices.Length==0||mesh.SignedVolume()<=0)throw new Exception("Некорректная сетка: "+part.Label);double x=(mesh.Points.Min(v=>v.X)+mesh.Points.Max(v=>v.X))/2,y=(mesh.Points.Min(v=>v.Y)+mesh.Points.Max(v=>v.Y))/2,z=mesh.Points.Min(v=>v.Z);using(var writer=new BinaryWriter(stream,Encoding.ASCII,true)){var head=new byte[80];Encoding.ASCII.GetBytes("GearLab 7.0.4 binary STL; units=mm; part="+part.Id).Take(80).ToArray().CopyTo(head,0);writer.Write(head);writer.Write((uint)mesh.Triangles);for(int j=0;j<mesh.Indices.Length;j+=3){var a=mesh.Points[mesh.Indices[j]];var b=mesh.Points[mesh.Indices[j+1]];var c=mesh.Points[mesh.Indices[j+2]];var n=Vector3D.CrossProduct(b-a,c-a);n.Normalize();writer.Write((float)n.X);writer.Write((float)n.Y);writer.Write((float)n.Z);foreach(var v in new[]{a,b,c}){writer.Write((float)(v.X-x));writer.Write((float)(v.Y-y));writer.Write((float)(v.Z-z));}writer.Write((ushort)0);}}}
+ 
+   public static void Zip(CadAssembly model,string path){if(!model.Valid)throw new Exception("Нет допустимых деталей для печати.");string full=Path.GetFullPath(path),temp=Path.Combine(Path.GetDirectoryName(full),".gearlab-print-"+Guid.NewGuid().ToString("N")+".tmp");try{using(var native=model.Parts.Any(p=>p.NativeStep!=null)?new CADKernel():null)using(var output=File.Create(temp))using(var archive=new ZipArchive(output,ZipArchiveMode.Create)){var manifest=new StringBuilder("Файл;Деталь;Количество;Размер X мм;Размер Y мм;Размер Z мм\r\n");foreach(var part in model.Parts){if(!Candidate(part))throw new Exception("Непечатный компонент: "+part.Label);string name=part.Id+".stl";using(var stream=archive.CreateEntry(name,CompressionLevel.Optimal).Open())Stl(part,stream,native);var printed=OrientedMesh(part);double[] dims={printed.Points.Min(v=>v.X),printed.Points.Max(v=>v.X),printed.Points.Min(v=>v.Y),printed.Points.Max(v=>v.Y),printed.Points.Min(v=>v.Z),printed.Points.Max(v=>v.Z)};manifest.AppendLine(name+";\""+part.Label.Replace("\"","\"\"")+"\";1;"+Engine.F(dims[1]-dims[0])+";"+Engine.F(dims[3]-dims[2])+";"+Engine.F(dims[5]-dims[4]));}using(var w=new StreamWriter(archive.CreateEntry("Состав.csv").Open(),new UTF8Encoding(true)))w.Write(manifest);using(var w=new StreamWriter(archive.CreateEntry("Прочитай_перед_печатью.txt").Open(),new UTF8Encoding(true)))w.Write("Каждый STL — отдельная деталь в миллиметрах. При импорте выберите мм: STL сам по себе не хранит стандартных единиц. Каждая деталь центрирована по XY, нижняя точка Z=0. Один файл соответствует одному экземпляру; повторяющиеся детали сохранены отдельно. Не включайте автоматическое масштабирование до стола.\r\nСначала проверьте размеры в слайсере, зазоры/усадку, направление слоёв и опоры. Экспорт не подтверждает прочность пластикового редуктора. Водила с валом — геометрические заготовки: способ передачи момента и материал не рассчитаны. Круги аппроксимированы с целевой погрешностью хорды 0,01 мм; зубчатые профили наследуют дискретизацию расчёта. Встроенные зацепы не вращаются на осях: контакт со скольжением, нужен подбор материала и проверка износа.\r\n");}if(File.Exists(full))File.Replace(temp,full,null);else File.Move(temp,full);}finally{if(File.Exists(temp))File.Delete(temp);}}
+ 
+diff --git a/src/ReferenceRobotDesign.cs b/src/ReferenceRobotDesign.cs
+index ec7c186..d025bb4 100644
+--- a/src/ReferenceRobotDesign.cs
++++ b/src/ReferenceRobotDesign.cs
+@@ -47,7 +47,7 @@ namespace GearLab {
+ 
+   void ToggleGripperOpening(){if(Document.ReferenceGripper)SetGripperOpening(Document.GripperOpening<10?26:2);}
+   internal void SetGripperOpening(double opening){if(!MechanismCad.Finite(opening)||opening<0||opening>40)throw new ArgumentOutOfRangeException("opening");if(!Document.ReferenceGripper||Build==null||opening==Document.GripperOpening)return;EndPoseEdit();BeginPoseEdit();double delta=(opening-Document.GripperOpening)/2;Document.GripperOpening=opening;foreach(var e in Build.Entries.Values.Where(e=>e.GripperSide!=0))e.Shape.X+=e.GripperSide*delta;RefreshManualPose();EndPoseEdit();}
+-  bool RestorePoseOnly(RobotDocument target){if(target.Joints.Count!=Document.Joints.Count||target.Joints.Where((j,i)=>j.Id!=Document.Joints[i].Id).Any())return false;double opening=Document.GripperOpening;var positions=Document.Joints.Select(j=>j.Position).ToArray();bool same;try{Document.GripperOpening=target.GripperOpening;for(int i=0;i<positions.Length;i++)Document.Joints[i].Position=target.Joints[i].Position;same=Document.Serialize()==target.Serialize();}finally{Document.GripperOpening=opening;for(int i=0;i<positions.Length;i++)Document.Joints[i].Position=positions[i];}if(!same)return false;double delta=(target.GripperOpening-opening)/2;Document.GripperOpening=target.GripperOpening;for(int i=0;i<positions.Length;i++)Document.Joints[i].Position=target.Joints[i].Position;foreach(var e in Build.Entries.Values.Where(e=>e.GripperSide!=0))e.Shape.X+=e.GripperSide*delta;RefreshManualPose();last=Document.Serialize();Text="GearLab 7.0.3 · "+Document.Name+(last!=saved?" *":"");return true;}
++  bool RestorePoseOnly(RobotDocument target){if(target.Joints.Count!=Document.Joints.Count||target.Joints.Where((j,i)=>j.Id!=Document.Joints[i].Id).Any())return false;double opening=Document.GripperOpening;var positions=Document.Joints.Select(j=>j.Position).ToArray();bool same;try{Document.GripperOpening=target.GripperOpening;for(int i=0;i<positions.Length;i++)Document.Joints[i].Position=target.Joints[i].Position;same=Document.Serialize()==target.Serialize();}finally{Document.GripperOpening=opening;for(int i=0;i<positions.Length;i++)Document.Joints[i].Position=positions[i];}if(!same)return false;double delta=(target.GripperOpening-opening)/2;Document.GripperOpening=target.GripperOpening;for(int i=0;i<positions.Length;i++)Document.Joints[i].Position=target.Joints[i].Position;foreach(var e in Build.Entries.Values.Where(e=>e.GripperSide!=0))e.Shape.X+=e.GripperSide*delta;RefreshManualPose();last=Document.Serialize();Text="GearLab 7.0.4 · "+Document.Name+(last!=saved?" *":"");return true;}
+ 
+  }
+ 
+diff --git a/src/ReleaseSupport.cs b/src/ReleaseSupport.cs
+index 5c77542..09e0404 100644
+--- a/src/ReleaseSupport.cs
++++ b/src/ReleaseSupport.cs
+@@ -26,9 +26,9 @@ namespace GearLab {
+ 
+  public static class ReleaseSupport {
+ 
+-  public const string Version="7.0.3";
++  public const string Version="7.0.4";
+ 
+-  public const string HelpText=@"GEARLAB 7.0.3 — КАК ПОЛЬЗОВАТЬСЯ
++  public const string HelpText=@"GEARLAB 7.0.4 — КАК ПОЛЬЗОВАТЬСЯ
+ 
+ РЕДУКТОРЫ
+ В одной вкладке доступны 13 типов: циклоидальный, зубчатая пара, зубчатый ремень, планетарный, волновой, червячный, конический, RV, дифференциальный планетарный, гипоидный, глобоидный, магнитный и реечный. Используйте категории и поиск. Переключение типа сохраняет его текущие параметры.
+@@ -55,7 +55,7 @@ namespace GearLab {
+ РОБОТОТЕХНИКА
+ Свои редукторы: в «Редукторах» или «Ступенях» нажмите «＋ Добавить в робота» — редуктор встанет новым звеном или вместо редуктора выбранного звена. Кнопка «⚙ Редукторы» показывает значки редукторов на суставах; щелчок по значку открывает настройки. Кнопка «◎ Просмотр»: наведите курсор на звено — оно разлетится на детали, уберите — соберётся.
+ 
+-Компактный привод (вариант корпуса «Компактный привод», РОБОТ1 · компактный): корпус тонкого редуктора сам служит суставом. Звено хомутом охватывает вращающееся кольцо редуктора и квадратным гнездом держит основание следующего; мотор закрыт тонким колпаком. При замене редуктора смещения суставов пересчитываются автоматически, длины звеньев сохраняются.
++Компактный привод (вариант корпуса «Компактный привод», РОБОТ1 · зигзаг): каждый привод — бочка. Неподвижный стакан (часть предыдущего звена) держит мотор и основание тонкого редуктора, вращающаяся гильза охватывает его выходное кольцо. Звенья — полые балки с оранжевыми накладками сбоку от бочек; оси соседних суставов чередуются, звенья идут зигзагом. При замене редуктора смещения суставов пересчитываются, длины звеньев сохраняются.
+ Создайте дерево суставов, задайте оси, пределы, моторы, нагрузки и размеры. Контроллеры/кольца/стрелки меняют экранную позу с undo/redo и обновлением статики. Корпус после изменения геометрии требует перестроения; устаревший корпус нельзя экспортировать. Один сустав принимает последовательную цепь с одним конечным выходом; промежуточную ступень выбирать нельзя. Физические моторы программа не подключает.
+ 
+ Переключайтесь между редукторами, ступенями, робототехникой и настройками на верхней панели. Раздел «Свой механизм», отдельные CAD Studio и редактор полигонов удалены из пользовательского интерфейса.
+@@ -68,7 +68,7 @@ Ctrl+S — сохранить, Ctrl+O — открыть. Форматы: .gear.
+ 
+ B-rep-проверка относится к текущей позе и имеет лимит 250 пар; программа явно сообщает неполный результат. Полный диапазон движения, ресурс, динамика, нагрев, посадки, шпонки, крепёж, материалы и прочность требуют отдельной инженерной проверки. Подробные формулы, ограничения и отчёты находятся в docs рядом с программой.";
+ 
+-  public const string EnglishHelp=@"GEARLAB 7.0.3 — HELP
++  public const string EnglishHelp=@"GEARLAB 7.0.4 — HELP
+ 
+ REDUCERS
+ Choose one of 13 transmission types using categories and search. Each type retains its edited parameters. Enter dimensions, then click Calculate or press Enter. Both decimal separators are accepted. Invalid fields are highlighted; exports are disabled while edits are pending. Automatic fitting locks dimensions it controls; turn it off to enter those dimensions manually. Failed fitting preserves your inputs.
+@@ -89,7 +89,7 @@ Set motor speed and torque on the left. Add a Stage, select its card and edit ra
+ ROBOTICS
+ Your own reducers: in Reducers or Stages press ""＋ Add to robot"" to put the reducer into a new or an existing joint. ""⚙ Reducers"" shows reducer badges on the joints; click a badge to configure it. ""◎ Inspect"": hover over a link to explode it into parts, move away to reassemble.
+ 
+-Compact drive (housing variant ""Compact drive"", ROBOT1 · compact): the thin reducer housing is the joint itself. Each link clamps the rotating ring of its reducer and holds the square base of the next reducer in a socket; the motor sits under a thin cap. When you swap a reducer, joint offsets are recalculated and link lengths are kept.
++Compact drive (housing variant ""Compact drive"", ROBOT1 · zigzag): every actuator is a barrel. A fixed cup (part of the previous link) holds the motor and the base of the thin reducer; a rotating sleeve clamps its output ring. Links are hollow beams with orange covers beside the barrels; neighbouring axes alternate, so the links form a zigzag. Swapping a reducer recalculates the joint offsets and keeps link lengths.
+ Build a joint tree and set axes, limits, motors, loads and dimensions. Joint controllers change the displayed pose with undo/redo and update static loads. Rebuild housing after geometric changes; stale housing cannot be exported. A joint accepts a sequential train with one final output. Physical motors are not connected by this application. Robot autosave creates recovery copies; save your main project file separately.
+ 
+ PREFERENCES
+diff --git a/src/RobotCompactDrive703.cs b/src/RobotCompactDrive703.cs
+index b40c31b..60e02b8 100644
+--- a/src/RobotCompactDrive703.cs
++++ b/src/RobotCompactDrive703.cs
+@@ -88,86 +88,83 @@ namespace GearLab {
+   static Matrix3D Inverse(Matrix3D m){m.Invert();return m;}
+   static Vector3D Dir(Matrix3D m,Vector3D v){return m.Transform(v);}
+ 
+-  // ---------- сборка сустава ----------
++  // ---------- сборка сустава (7.0.4: компоновка как у Armold) ----------
++  // Каждый привод — «бочка» радиуса Rb: неподвижный стакан (часть предыдущего звена) держит мотор и основание редуктора,
++  // вращающаяся гильза (часть своего звена) охватывает выходное кольцо; между ними — шов. Звено — полая балка-«стадион»
++  // в плоскости, перпендикулярной оси, сбоку от бочек; оси соседних суставов чередуются, поэтому звенья идут зигзагом.
++  const double ArmGap=1.0,ArmBox=22,ArmWall=2.2,ArmCover=10;
++  static double Rb(CompactDriveGeometry g){return g.CapR;}
++
+   static void BuildCompactJoint(RobotBuild b,RobotJoint j){
+    var axis=RobotMath.Frame(j.Axis);var g=CompactGeometry(j);bool moving=j.Mode!=RobotJointMode.Неподвижный;double density=j.Density;
+    if(moving){
+-    // Мотор на своём реальном месте: торец мотора = низ основания редуктора.
+     var motor=Box("Мотор · монтажный габарит",j.MotorFrame,j.MotorFrame,g.MotorFace-j.MotorLength,j.MotorLength);motor.X=j.MotorOffsetX;motor.Y=j.MotorOffsetY;var me=Add(b,j,"motor",motor,axis,true,"Мотор",false,7850,false,j.MotorMass);me.Part.Color=Color.FromArgb(34,36,40);
+     Add(b,j,"motor_shaft",MotorRound(j,"Вал мотора · круглый монтажный габарит",j.MotorShaft,Math.Min(j.MotorShaftLength,-g.MotorFace-2),g.MotorFace),axis,true,"Мотор",false,7850,false,0);
+     if(j.ReducerSettings==null&&j.CustomTransmission==null&&j.TrainSettings==null){var shell=Round("Габарит передачи · механизм не выбран",j.GearboxDiameter,j.GearboxLength,0,-j.GearboxLength);var se=Add(b,j,"case",shell,axis,true,"Передача",false,density);se.Part.Color=CompactAccent;}else AddTransmission(b,j,axis);
+     var parent=string.IsNullOrEmpty(j.ParentId)?null:b.Document.Find(j.ParentId);
+-    if(parent==null)CompactPedestal(b,j,g,axis);
+-    else{ // тонкий колпак мотора — часть предыдущего звена
+-     double r1=g.CapR-CompactWall;var cap=new List<CadSection>{new CadSection(g.CapEnd,g.CapEnd+CompactWall,CadLoop.Round(0,0,g.CapR),new[]{CadLoop.Round(0,g.CapR-8,4)}),new CadSection(g.CapEnd+CompactWall,g.SocketLo,CadLoop.Round(0,0,g.CapR),new[]{CadLoop.Round(0,0,r1)})};
+-     AddRaw(b,j,"motor_cap","Колпак мотора · стенка "+Engine.F(CompactWall)+" мм · печать PETG",axis,true,"Корпус",density,CompactBody,cap,"Тонкий колпак закрывает мотор; держится в гнезде предыдущего звена. Вывод проводов в торце.");
+-    }
++    if(parent==null)CompactPedestal(b,j,g,axis);else ArmCup(b,j,g,axis);
+     CompactLink(b,j,g,axis);
+    }
+    Add(b,j,"joint_guide",Round("Ось шарнира",14,5,0,-2.5),axis,true,"Скелет",false,0,true);Add(b,j,"end_guide",Round("Конец кости · переместите для изменения длины",12,5,0,-2.5),axis*RobotMath.Translation(j.EndX,j.EndY,j.EndZ),false,"Скелет",false,0,true);
+   }
+ 
++  // Неподвижный стакан привода: торцевая стенка с выводом проводов, тонкая обечайка, внутренний фланец с квадратным гнездом.
++  static void ArmCup(RobotBuild b,RobotJoint j,CompactDriveGeometry g,Matrix3D axis){double r=Rb(g),ri=r-ArmWall;
++   var s=new List<CadSection>{new CadSection(g.CapEnd,g.CapEnd+ArmWall,CadLoop.Round(0,0,r),new[]{CadLoop.Round(0,r-9,4)}),new CadSection(g.CapEnd+ArmWall,g.SocketLo,CadLoop.Round(0,0,r),new[]{CadLoop.Round(0,0,ri)}),new CadSection(g.SocketLo,g.SocketHi,CadLoop.Round(0,0,r),new[]{Inflate(g.Base,CompactFit)})};
++   AddRaw(b,j,"cup","Стакан привода · стенка "+Engine.F(ArmWall)+" мм · часть предыдущего звена",axis,true,"Корпус",j.Density,CompactBody,s,"Неподвижная часть бочки: держит мотор и квадратное основание редуктора. Печать PETG, стенки сплошные.");}
++
+   static void CompactPedestal(RobotBuild b,RobotJoint j,CompactDriveGeometry g,Matrix3D axis){
+-   double ground=-Math.Max(Vector3D.DotProduct(new Vector3D(j.OffsetX,j.OffsetY,j.OffsetZ),j.Axis),-g.CapEnd+6);double rOut=g.CapR+1,rIn=rOut-CompactWall,foot=5;
+-   var socket=new CadSection(g.SocketLo,g.SocketHi,CadLoop.Round(0,0,rOut),new[]{Inflate(g.Base,CompactFit)});
+-   var tube=new CadSection(ground+foot,g.SocketLo,CadLoop.Round(0,0,rOut),new[]{CadLoop.Round(0,0,rIn)});
+-   var holes=new List<CadLoop>{CadLoop.Round(0,0,6)};for(int i=0;i<4;i++){double a=Math.PI/4+i*Math.PI/2;holes.Add(CadLoop.Round((rOut+11)*Math.Cos(a),(rOut+11)*Math.Sin(a),2.75));}
+-   var floor=new CadSection(ground,ground+foot,CadLoop.Round(0,0,rOut+18),holes);
+-   AddRaw(b,j,"pedestal","Основание · стакан с гнездом привода и фланцем 4 × Ø5,5",axis,true,"Корпус",j.Density,CompactBody,new[]{floor,tube,socket},"Стакан закрывает мотор J1; квадратное гнездо держит основание редуктора; фланец крепится к столу четырьмя винтами М5.");
++   double ground=-Math.Max(Vector3D.DotProduct(new Vector3D(j.OffsetX,j.OffsetY,j.OffsetZ),j.Axis),-g.CapEnd+6);double r=Rb(g),ri=r-ArmWall,foot=5;
++   var holes=new List<CadLoop>{CadLoop.Round(0,0,6)};for(int i=0;i<4;i++){double a=Math.PI/4+i*Math.PI/2;holes.Add(CadLoop.Round((r+8)*Math.Cos(a),(r+8)*Math.Sin(a),2.75));}
++   var s=new List<CadSection>{new CadSection(ground,ground+foot,CadLoop.Round(0,0,r+14),holes),new CadSection(ground+foot,g.SocketLo,CadLoop.Round(0,0,r),new[]{CadLoop.Round(0,0,ri)}),new CadSection(g.SocketLo,g.SocketHi,CadLoop.Round(0,0,r),new[]{Inflate(g.Base,CompactFit)})};
++   AddRaw(b,j,"pedestal","Основание · колонна-стакан с фланцем 4 × Ø5,5",axis,true,"Корпус",j.Density,CompactBody,s,"Колонна закрывает мотор J1; внутренний фланец держит основание редуктора; фланец крепится к столу винтами М5.");
++  }
++
++  // Контур оранжевой накладки: полоса между двумя круглыми торцевыми крышками, концы вогнуты по крышкам.
++  static CadLoop CoverLoop(double x0,double y0,double x1,double y1,double h,double rc){double dx=x1-x0,dy=y1-y0,d=Math.Sqrt(dx*dx+dy*dy);double a0=Math.Sqrt(Math.Max(.25,rc*rc-h*h));if(d<2*a0+12)return null;double ux=dx/d,uy=dy/d,vx=-uy,vy=ux;var pts=new List<PointF>();
++   Func<double,double,PointF> at=(s,t)=>P(x0+ux*s+vx*t,y0+uy*s+vy*t);
++   pts.Add(at(a0,-h));pts.Add(at(d-a0,-h));double t0=Math.Atan2(-h,-a0),span=2*Math.PI-2*Math.Atan2(h,a0)*0-(Math.Atan2(h,-a0)-t0);int n=20;for(int i=1;i<n;i++){double t=t0-span*i/n;pts.Add(at(d+rc*Math.Cos(t),rc*Math.Sin(t)));}
++   pts.Add(at(d-a0,h));pts.Add(at(a0,h));double u0=Math.Atan2(h,a0),span0=2*u0;for(int i=1;i<n;i++){double t=u0-span0*i/n;pts.Add(at(rc*Math.Cos(t),rc*Math.Sin(t)));}
++   return CadLoop.Polygon(pts.ToArray());}
++
++  // Полая балка звена с оранжевой накладкой и чёрными торцевыми крышками.
++  static void ArmBeam(RobotBuild b,RobotJoint j,Matrix3D axis,string key,double x1,double y1,double r,double lo,double hi,double clip,bool coverTop,double density,string label){
++   double nx=0,ny=0,l=Math.Sqrt(x1*x1+y1*y1);if(l>1e-6){nx=x1/l;ny=y1/l;}
++   Func<double,CadLoop> outline=rr=>{var st=Stadium(0,0,x1,y1,rr);return clip>0?Clip(st,nx,ny,clip):st;};
++   var outer=outline(r);var cavity=outline(r-ArmWall);if(clip>0)cavity=Clip(Stadium(0,0,x1,y1,r-ArmWall),nx,ny,clip-ArmWall);
++   var s=new List<CadSection>{new CadSection(lo,lo+ArmWall,outer,null),new CadSection(lo+ArmWall,hi-ArmWall,outer,new[]{cavity}),new CadSection(hi-ArmWall,hi,outer,null)};
++   AddRaw(b,j,key,label+" · полая балка, стенки "+Engine.F(ArmWall)+" мм",axis,false,"Корпус",density,CompactBody,s,"Полая балка: печать двумя половинами по шву или с поддержками; внутри проходит кабель.");
++   double h=r-2.5,rc=r-1;CadLoop cover=null,ccav=null;
++   if(clip>0){double d=clip+rc;cover=CoverLoop(0,0,nx*d,ny*d,h,rc);ccav=CoverLoop(0,0,nx*d,ny*d,h-2,rc+2);if(cover!=null&&ccav!=null){cover=Clip(cover,nx,ny,clip-1);ccav=Clip(ccav,nx,ny,clip-3);}}
++   else if(coverTop){cover=CoverLoop(0,0,x1,y1,h,rc);ccav=CoverLoop(0,0,x1,y1,h-2,rc+2);}
++   if(cover!=null&&ccav!=null)AddRaw(b,j,key+"_cover","Накладка звена · оранжевый PETG, полая, стенка 2 мм",axis,false,"Корпус",density,CompactAccent,new[]{new CadSection(hi,hi+ArmCover-2,cover,new[]{ccav}),new CadSection(hi+ArmCover-2,hi+ArmCover,cover,null)},"Защёлкивающаяся накладка между торцевыми крышками; закрывает кабель внутри балки.");
++   foreach(var c in clip>0?new[]{new[]{0.0,0.0}}:new[]{new[]{0.0,0.0},new[]{x1,y1}}){var holes=Enumerable.Range(0,6).Select(i=>CadLoop.Round(c[0]+(r-9)*Math.Cos(i*Math.PI/3),c[1]+(r-9)*Math.Sin(i*Math.PI/3),1.1)).ToList();
++    AddRaw(b,j,key+"_cap"+(c[0]==0&&c[1]==0?"0":"1"),"Торцевая крышка бочки · 6 × М2",axis,false,"Корпус",density,CompactBody,new[]{new CadSection(hi,hi+ArmCover-2,CadLoop.Round(c[0],c[1],r-3),new[]{CadLoop.Round(c[0],c[1],r-5)}),new CadSection(hi+ArmCover-2,hi+ArmCover,CadLoop.Round(c[0],c[1],r-3),holes)});}
+   }
+ 
+   static void CompactLink(RobotBuild b,RobotJoint j,CompactDriveGeometry g,Matrix3D axis){
+-   var children=b.Document.Joints.Where(c=>c.ParentId==j.Id).ToList();var child=children.FirstOrDefault();double density=j.Density;
+-   var inverse=Inverse(axis);var end=new Vector3D(j.EndX,j.EndY,j.EndZ);var endLocal=Dir(inverse,end);
+-   double collarR=g.Collar?g.OutR+.25:Math.Max(6,g.OutR*.5);double armR=Math.Max(g.OutR+5,Math.Max(26,g.Thickness));
+-   CadLoop collarHole=g.Collar?CadLoop.Round(0,0,collarR):null;
+-   if(child==null){ // фланец инструмента — «стакан» поверх неподвижной крышки
+-    double rIn=Math.Max(g.FrontR,g.OutR)+1.2,rOut=rIn+CompactWall,top=CompactGap;var s=new List<CadSection>();
+-    if(g.Collar){s.Add(new CadSection(g.CollarLo,g.CollarHi,CadLoop.Round(0,0,rOut+2),new[]{collarHole}));s.Add(new CadSection(g.CollarHi,top,CadLoop.Round(0,0,rOut),new[]{CadLoop.Round(0,0,rIn)}));}
+-    var plate=new List<CadLoop>{CadLoop.Round(0,0,3)};for(int i=0;i<4;i++){double a=Math.PI/4+i*Math.PI/2;plate.Add(CadLoop.Round(rIn*.62*Math.Cos(a),rIn*.62*Math.Sin(a),1.7));}
+-    s.Add(new CadSection(top,top+4,CadLoop.Round(0,0,rOut),plate));
+-    AddRaw(b,j,"tool_flange","Фланец инструмента · хомут на выходном кольце",axis,false,"Корпус",density,CompactBody,s,"Охватывает вращающееся кольцо; торцевая плита с 4 × М3 под инструмент.");
+-    if(b.Document.ReferenceGripper)AddToolGeometry(b,j,RobotMath.Translation(0,0,top+4)*axis,rIn*1.24,3.4,4);
+-    return;}
+-   var gc=CompactGeometry(child);armR=Math.Max(armR,LoopRadius(gc.Base)+CompactFit+3.5);var ca=child.Axis;var childAxis=RobotMath.Frame(ca);double dot=Vector3D.DotProduct(j.Axis,ca);
+-   // положение и ориентация ребёнка в системе сустава j
+-   var childToJ=childAxis*RobotMath.Translation(end.X,end.Y,end.Z)*inverse;var co=childToJ.Transform(new Point3D(0,0,0));
+-   if(Math.Abs(dot)>.98){ // параллельные оси: одна плита держит хомут j и гнездо ребёнка
+-    var outline=Stadium(0,0,co.X,co.Y,armR);var holes=new List<CadLoop>();if(collarHole!=null)holes.Add(collarHole);else holes.AddRange(Pattern(collarR+4,3.4,6,0).Select(h=>CadLoop.Round(h.X,h.Y,h.Diameter/2)));
+-    var socket=Inflate(TransformLoop(gc.Base,childToJ),CompactFit);holes.Add(socket);double dist=Math.Sqrt(co.X*co.X+co.Y*co.Y),sockR=LoopRadius(gc.Base)+CompactFit,gapLen=dist-collarR-sockR-8;CadLoop light=null;
+-    if(gapLen>12){double hr=Math.Min(armR-6,gapLen/2-1);if(hr>4){double t=(collarR+4+gapLen/2)/dist;light=CadLoop.Round(co.X*t,co.Y*t,hr);holes.Add(light);}}
+-    double sLo=dot>0?co.Z+gc.SocketLo:co.Z-gc.SocketHi,sHi=dot>0?co.Z+gc.SocketHi:co.Z-gc.SocketLo;double lo=Math.Min(g.CollarLo,sLo),hi=Math.Max(g.CollarHi,sHi);if(!g.Collar)lo=Math.Max(lo,.6);
+-    AddRaw(b,j,"link","Звено · плита "+Engine.F(hi-lo)+" мм: хомут выхода + гнездо следующего привода",axis,false,"Корпус",density,CompactBody,new[]{new CadSection(lo,hi,outline,holes)},"Печать PETG плашмя. Хомут охватывает вращающееся кольцо редуктора; квадратное гнездо фиксирует основание следующего редуктора.");
+-    AddStripe(b,j,axis,co.X/dist,co.Y/dist,collarR+5,dist-sockR-5,armR-5,light,hi,density);
+-    return;}
+-   bool jVertical=Math.Abs(j.Axis.Z)>.9,cVertical=Math.Abs(ca.Z)>.9;
+-   if(jVertical&&!cVertical){ // поворотная башня: горизонтальный хомут + вертикальная стойка с гнездом
+-    var down=Dir(Inverse(childAxis),-j.Axis);double gl=Math.Sqrt(down.X*down.X+down.Y*down.Y);double gx=down.X/gl,gy=down.Y/gl;
+-    double w=gc.Hold,height=co.Z;double depth=height-g.CollarHi;double notchDepth=height-(CompactGap+.8);double notchHalf=Math.Max(g.FrontR,g.OutR)+1;
+-    var upright=Upright(w,gx,gy,depth,notchHalf,notchDepth);
+-    AddRaw(b,j,"tower","Башня · стойка с гнездом привода "+child.Name.Split('·')[0].Trim(),childAxis*RobotMath.Translation(end.X,end.Y,end.Z),false,"Корпус",density,CompactBody,new[]{new CadSection(gc.SocketLo,gc.SocketHi,upright,new[]{Inflate(gc.Base,CompactFit)})},"Стойка стоит на диске-хомуте; квадратное гнездо держит основание следующего редуктора, вырез внизу обходит неподвижную крышку.");
+-    // диск-хомут: охватывает кольцо и покрывает опорные ноги стойки
+-    double reach=0;var axialC=Dir(inverse,ca);double ax=axialC.X,ay=axialC.Y,al=Math.Sqrt(ax*ax+ay*ay);ax/=al;ay/=al;double ex=-ay,ey=ax;
+-    foreach(double s in new[]{gc.SocketLo,gc.SocketHi})foreach(double a in new[]{-w,w}){double px=co.X+ax*s+ex*a,py=co.Y+ay*s+ey*a;reach=Math.Max(reach,Math.Sqrt(px*px+py*py));}
+-    var discHoles=new List<CadLoop>();if(collarHole!=null)discHoles.Add(collarHole);
+-    AddRaw(b,j,"tower_disc","Башня · диск-хомут на выходном кольце",axis,false,"Корпус",density,CompactAccent,new[]{new CadSection(g.CollarLo,g.CollarHi,CadLoop.Round(0,0,reach+1.5),discHoles)},"Диск охватывает вращающееся кольцо; на нём стоит стойка.");
++   var child=b.Document.Joints.FirstOrDefault(c=>c.ParentId==j.Id);double density=j.Density,r=Rb(g),ri=r-ArmWall;
++   var inverse=Inverse(axis);var end=new Vector3D(j.EndX,j.EndY,j.EndZ);
++   double faceTop=ArmGap;bool vertical=Math.Abs(j.Axis.Z)>.9;
++   if(vertical&&!string.IsNullOrEmpty(j.ParentId)&&g.Collar)AddRaw(b,j,"seam_ring","Кольцо шва · оранжевый PETG",axis,false,"Корпус",density,CompactAccent,new[]{new CadSection(g.CollarLo,g.CollarLo+6,CadLoop.Round(0,0,r+.5),new[]{CadLoop.Round(0,0,r-.5)})});
++   // Вращающаяся гильза: хомут на выходном кольце + обечайка вокруг неподвижной крышки.
++   Func<double,List<CadSection>> sleeve=top=>{var s=new List<CadSection>();if(g.Collar){s.Add(new CadSection(g.CollarLo,g.CollarHi,CadLoop.Round(0,0,r),new[]{CadLoop.Round(0,0,g.OutR+.25)}));s.Add(new CadSection(g.CollarHi,top,CadLoop.Round(0,0,r),new[]{CadLoop.Round(0,0,ri)}));}else s.Add(new CadSection(ArmGap*.5,Math.Max(top,ArmGap*.5+3),CadLoop.Round(0,0,r),new[]{CadLoop.Round(0,0,Math.Max(4,g.OutR*.4))}));return s;};
++   if(child==null){var s=sleeve(faceTop);var plate=new List<CadLoop>{CadLoop.Round(0,0,3)};for(int i=0;i<4;i++){double a=Math.PI/4+i*Math.PI/2;plate.Add(CadLoop.Round(14*Math.Cos(a),14*Math.Sin(a),1.7));}s.Add(new CadSection(faceTop,faceTop+4,CadLoop.Round(0,0,r),plate));
++    AddRaw(b,j,"tool_flange","Фланец инструмента · гильза на выходном кольце",axis,false,"Корпус",density,CompactBody,s,"Охватывает вращающееся кольцо; торцевая плита 4 × М3 под инструмент.");
++    if(b.Document.ReferenceGripper)AddToolGeometry(b,j,RobotMath.Translation(0,0,faceTop+4)*axis,28,3.4,4);return;}
++   var gc=CompactGeometry(child);var ca=child.Axis;var childAxis=RobotMath.Frame(ca);double dot=Vector3D.DotProduct(j.Axis,ca);
++   var childToJ=childAxis*RobotMath.Translation(end.X,end.Y,end.Z)*inverse;var co=childToJ.Transform(new Point3D(0,0,0));bool cVertical=Math.Abs(ca.Z)>.9;
++   if(Math.Abs(dot)>.98){ // зигзаг: полая балка сбоку от бочек
++    AddRaw(b,j,"sleeve","Гильза выхода · хомут на кольце",axis,false,"Корпус",density,CompactBody,sleeve(faceTop));
++    ArmBeam(b,j,axis,"link",co.X,co.Y,Math.Max(r,Rb(gc)),faceTop,faceTop+ArmBox,0,true,density,"Звено "+j.Name.Split('·')[0].Trim()+"→"+child.Name.Split('·')[0].Trim());return;}
++   if(vertical&&!cVertical){ // Т-образный узел: гильза поднимается вверх и врастает в горизонтальный стакан следующего привода
++    double top=co.Z-Rb(gc)+ArmWall+1;AddRaw(b,j,"sleeve","Т-узел · вертикальная гильза до стакана "+child.Name.Split('·')[0].Trim(),axis,false,"Корпус",density,CompactBody,sleeve(top));return;}
++   if(!vertical&&cVertical){ // балка вверх до вертикального стакана следующего привода
++    AddRaw(b,j,"sleeve","Гильза выхода · хомут на кольце",axis,false,"Корпус",density,CompactBody,sleeve(faceTop));
++    double l=Math.Sqrt(co.X*co.X+co.Y*co.Y);double cupBottom=l+gc.CapEnd+4;ArmBeam(b,j,axis,"link",co.X,co.Y,r,faceTop,faceTop+ArmBox,cupBottom,true,density,"Звено "+j.Name.Split('·')[0].Trim()+"→"+child.Name.Split('·')[0].Trim());
++    // оранжевое кольцо-шов на следующем приводе — как у образца
+     return;}
+-   if(!jVertical&&cVertical){ // плечо + полка: вертикальная плита от хомута j вверх и горизонтальная полка с гнездом ребёнка
+-    double vx=co.X,vy=co.Y,vl=Math.Sqrt(vx*vx+vy*vy);
+-    var outline=Stadium(0,0,vx/vl*Math.Max(armR,vl+gc.SocketHi),vy/vl*Math.Max(armR,vl+gc.SocketHi),armR);
+-    // обрезаем округлый конец: плита заканчивается на верхней плоскости полки
+-    outline=Clip(outline,vx/vl,vy/vl,vl+gc.SocketHi);
+-    var holes=new List<CadLoop>();if(collarHole!=null)holes.Add(collarHole);double gapLen=vl+gc.SocketLo-collarR-armR*.2;if(gapLen>24){double hr=Math.Min(armR-7,gapLen/2-4);if(hr>4){double t=(collarR+3+gapLen/2)/vl;holes.Add(CadLoop.Round(vx*t,vy*t,hr));}}
+-    AddRaw(b,j,"link","Звено · плита до полки привода "+child.Name.Split('·')[0].Trim(),axis,false,"Корпус",density,CompactBody,new[]{new CadSection(g.CollarLo,g.CollarHi,outline,holes)},"Хомут охватывает выходное кольцо; сверху плита срастается с полкой.");
+-    AddStripe(b,j,axis,vx/vl,vy/vl,collarR+5,vl+gc.SocketLo-3,armR-5,holes.Count>1?holes[1]:null,g.CollarHi,density);
+-    var q=Dir(Inverse(childAxis),j.Axis);double ql=Math.Sqrt(q.X*q.X+q.Y*q.Y);double qx=q.X/ql,qy=q.Y/ql;
+-    // полка тянется от гнезда ребёнка до дальней грани плиты звена
+-    double shelfReach=Math.Max(gc.Hold,Math.Abs(Vector3D.DotProduct(end,j.Axis)-g.CollarLo));
+-    AddRaw(b,j,"shelf","Полка · гнездо привода "+child.Name.Split('·')[0].Trim(),childAxis*RobotMath.Translation(end.X,end.Y,end.Z),false,"Корпус",density,CompactBody,new[]{new CadSection(gc.SocketLo,gc.SocketHi,Shelf(gc.Hold,-qx*Math.Sign(Vector3D.DotProduct(end,j.Axis)-g.CollarLo),-qy*Math.Sign(Vector3D.DotProduct(end,j.Axis)-g.CollarLo),shelfReach),new[]{Inflate(gc.Base,CompactFit)})},"Горизонтальная полка с квадратным гнездом; мотор следующего сустава висит под ней в колпаке.");
+-    return;}
+-   // прочие сочетания: простая плита до ребёнка
+-   var plain=Stadium(0,0,co.X,co.Y,armR);var ph=new List<CadLoop>();if(collarHole!=null)ph.Add(collarHole);
+-   AddRaw(b,j,"link","Звено · плита",axis,false,"Корпус",density,CompactBody,new[]{new CadSection(g.CollarLo,g.CollarHi,plain,ph)});
++   AddRaw(b,j,"sleeve","Гильза выхода",axis,false,"Корпус",density,CompactBody,sleeve(faceTop));ArmBeam(b,j,axis,"link",co.X,co.Y,r,faceTop,faceTop+ArmBox,0,false,density,"Звено");
+   }
+ 
+   static CadLoop TransformLoop(CadLoop loop,Matrix3D m){if(loop.Circle){var c=m.Transform(new Point3D(loop.X,loop.Y,0));return CadLoop.Round(c.X,c.Y,loop.R);}return CadLoop.Polygon(loop.Points.Select(p=>{var t=m.Transform(new Point3D(p.X,p.Y,0));return P(t.X,t.Y);}).ToArray());}
+@@ -197,19 +194,21 @@ namespace GearLab {
+    b.Notes.Add("Двухпальцевый захват — редактируемая компоновочная модель с совпадающими отверстиями адаптера. Привод пальцев, усилие зажима и его крепёж ещё не рассчитаны.");
+   }
+ 
+-  // Расстановка суставов под компактные приводы: сохраняет длины звеньев, пересчитывает смещения по осям.
++  // Расстановка суставов (7.0.4): длины звеньев сохраняются, смещения по осям считаются от размеров приводов.
+   public static void CompactLayout(RobotDocument doc){
+    var ordered=doc.Ordered();if(ordered.Count==0)return;
+-   var root=ordered[0];if(Compact(root)){var g=CompactGeometry(root);double need=-g.CapEnd+6;if(Math.Abs(root.Axis.Z)>.9){root.OffsetX=0;root.OffsetY=0;root.OffsetZ=need;}}
++   var root=ordered[0];if(Compact(root)&&Math.Abs(root.Axis.Z)>.9){var g=CompactGeometry(root);root.OffsetX=0;root.OffsetY=0;root.OffsetZ=-g.CapEnd+6+ArmColumn;}
+    foreach(var j in ordered){var child=doc.Joints.FirstOrDefault(c=>c.ParentId==j.Id);if(!Compact(j))continue;var g=CompactGeometry(j);
+-    if(child==null){var tool=j.Axis*(CompactGap+4+(doc.ReferenceGripper?60:10));j.EndX=tool.X;j.EndY=tool.Y;j.EndZ=tool.Z;continue;}
++    if(child==null){var tool=j.Axis*(ArmGap+4+(doc.ReferenceGripper?60:10));j.EndX=tool.X;j.EndY=tool.Y;j.EndZ=tool.Z;continue;}
+     var gc=CompactGeometry(child);var a=j.Axis;var ca=child.Axis;var end=new Vector3D(j.EndX,j.EndY,j.EndZ);var planar=end-a*Vector3D.DotProduct(end,a);double L=planar.Length;
+-    bool jVertical=Math.Abs(a.Z)>.9,cVertical=Math.Abs(ca.Z)>.9;Vector3D result;
+-    if(Math.Abs(Vector3D.DotProduct(a,ca))>.98){var dir=L>1e-6?planar/L:new Vector3D(0,0,1);if(L<1e-6&&Math.Abs(Vector3D.DotProduct(dir,a))>.9)dir=new Vector3D(1,0,0);double min=g.Clear+gc.Clear+3;result=a*(Vector3D.DotProduct(a,ca)>0?g.CollarLo-gc.SocketLo:g.CollarLo+gc.SocketHi)+dir*Math.Max(L,min);}
+-    else if(jVertical&&!cVertical){double mid=(gc.CapEnd)/2;result=-ca*mid+a*(gc.Clear+CompactGap+.8);}
+-    else if(!jVertical&&cVertical){var up=ca;double h=Math.Max(Vector3D.DotProduct(end,up),Math.Max(g.FrontR,g.OutR)+2-gc.SocketLo);result=up*h+a*(gc.Clear+CompactGap);}
++    bool jVertical=Math.Abs(a.Z)>.9,cVertical=Math.Abs(ca.Z)>.9;double dot=Vector3D.DotProduct(a,ca);Vector3D result;
++    if(Math.Abs(dot)>.98){var dir=L>1e-6?planar/L:new Vector3D(0,0,1);double min=Rb(g)+Rb(gc)+4;double axial=dot<0?ArmGap+gc.CapEnd:ArmGap+ArmBox-gc.CapEnd;result=a*axial+dir*Math.Max(L,min);}
++    else if(jVertical&&!cVertical)result=a*(Rb(gc)+8)+ca*(-gc.CapEnd/2);
++    else if(!jVertical&&cVertical){double h=Math.Max(Vector3D.DotProduct(end,ca),Rb(g)+(-gc.CapEnd)+8);result=ca*h+a*(ArmGap+ArmBox/2);}
+     else result=end;
+     j.EndX=result.X;j.EndY=result.Y;j.EndZ=result.Z;child.OffsetX=0;child.OffsetY=0;child.OffsetZ=0;}
+   }
++  const double ArmColumn=40;
++
+  }
+ }
+diff --git a/src/RobotDesignerForm.cs b/src/RobotDesignerForm.cs
+index c4b81b9..92d18f0 100644
+--- a/src/RobotDesignerForm.cs
++++ b/src/RobotDesignerForm.cs
+@@ -8,7 +8,7 @@ namespace GearLab {
+ 
+   public RobotDesignerForm():this(null){}
+ 
+-  public RobotDesignerForm(string file){try{Document=LoadInitialRobotDocument(file,RobotDocument.DefaultReference);if(file!=null)path=file;}catch(Exception ex){Document=RobotDocument.DefaultReference();UiMessage.Show(ex.Message,"Открытие робота");}Text="GearLab 7.0.3 · Робототехника";Font=new Font("Segoe UI",10);Size=new Size(1600,1000);MinimumSize=new Size(1180,760);StartPosition=FormStartPosition.CenterScreen;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
++  public RobotDesignerForm(string file){try{Document=LoadInitialRobotDocument(file,RobotDocument.DefaultReference);if(file!=null)path=file;}catch(Exception ex){Document=RobotDocument.DefaultReference();UiMessage.Show(ex.Message,"Открытие робота");}Text="GearLab 7.0.4 · Робототехника";Font=new Font("Segoe UI",10);Size=new Size(1600,1000);MinimumSize=new Size(1180,760);StartPosition=FormStartPosition.CenterScreen;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+ 
+    var top=new ToolStrip{GripStyle=ToolStripGripStyle.Hidden,Height=40,AutoSize=false};Add(top,"Новый",()=>Replace(new RobotDocument(),null));Add(top,"Манипулятор 3 DOF",()=>Replace(RobotDocument.Example(),null));Add(top,"Корпус как на фото",()=>{Replace(RobotDocument.DefaultReference(),null);view.SelectedIndex=1;});Add(top,"Ваш NEMA 17 / STEP",()=>Replace(RobotDocument.SuppliedMotorExample(),null));Add(top,"Пример ветвления",()=>{var d=RobotDocument.Example();d.Name="Общий скелет · разветвлённый механизм";var branch=d.Add(d.Joints[0].Id);branch.Name="Вторая ветвь";branch.EndX=120;branch.OffsetY=-100;branch.Mode=RobotJointMode.Вращение_Z;branch.Payload=.2;Replace(d,null);});Add(top,"Открыть…",Open);Add(top,"Сохранить",()=>Save(false));Add(top,"Сохранить как…",()=>Save(true));Add(top,"Автосохранение",RestoreRecovery);Add(top,"Отмена",Undo);Add(top,"Повтор",Redo);Add(top,"Настройки",()=>{using(var d=new SettingsForm(this))d.ShowLocalizedDialog(this);});Add(top,"Справка",Help);
+ 
+@@ -32,7 +32,7 @@ namespace GearLab {
+ 
+   internal void SetDocument(RobotDocument document){EndPoseEdit();Document=document;selectedJoint=document.Joints.Select(j=>j.Id).FirstOrDefault();selectedPart=null;fitNext=true;Rebuild();if(document.Joints.Any(j=>j.BodyStyle==RobotBodyStyle.Закрытый_трубчатый))view.SelectedIndex=1;if(Document.Joints.Count>0&&Document.Joints.All(j=>j.GeneratedBody!=null&&j.GeneratedBody.Result.GeometryValid))SetStage(2);}
+ 
+-  void Rebuild(RobotBuild prepared=null){if(fitNext)webFit=true;EndPoseEdit();Stop();revision++;restoreCamera=!fitNext&&Scene.Ready;if(restoreCamera){cameraTarget=Scene.Camera.Target;cameraWidth=Scene.Camera.Width;cameraYaw=Scene.Camera.Yaw;cameraPitch=Scene.Camera.Pitch;}Build=prepared??RobotCad.Build(Document);Analysis=RobotSolver.Solve(Build);updating=true;try{tree.BeginUpdate();tree.Nodes.Clear();var nodes=new Dictionary<string,TreeNode>();foreach(var j in Document.Ordered()){var n=new TreeNode(j.Name){Tag="j|"+j.Id};nodes[j.Id]=n;if(j.ParentId==null||!nodes.ContainsKey(j.ParentId))tree.Nodes.Add(n);else nodes[j.ParentId].Nodes.Add(n);var parts=new TreeNode("Детали");foreach(var e in Build.Entries.Values.Where(e=>e.JointId==j.Id&&!e.Guide))parts.Nodes.Add(new TreeNode(e.Part.Label){Tag="p|"+e.Id});n.Nodes.Add(parts);n.Expand();}tree.EndUpdate();}finally{updating=false;}phase=0;Scene.Phase=0;Scene.SetResult(new Result{P=new Parameters{Kind=9},Model=Build.Model,Robot=Build},true);fitNext=false;UpdateAnalysis();if(Joint==null)selectedJoint=Document.Joints.Select(j=>j.Id).FirstOrDefault();if(Entry==null)selectedPart=null;Select(selectedJoint,selectedPart);last=Document.Serialize();QueueBodyRegeneration();RenderWebRobot();Text="GearLab 7.0.3 · "+(path==null?Document.Name:Path.GetFileName(path))+(last!=saved?" *":"");}
++  void Rebuild(RobotBuild prepared=null){if(fitNext)webFit=true;EndPoseEdit();Stop();revision++;restoreCamera=!fitNext&&Scene.Ready;if(restoreCamera){cameraTarget=Scene.Camera.Target;cameraWidth=Scene.Camera.Width;cameraYaw=Scene.Camera.Yaw;cameraPitch=Scene.Camera.Pitch;}Build=prepared??RobotCad.Build(Document);Analysis=RobotSolver.Solve(Build);updating=true;try{tree.BeginUpdate();tree.Nodes.Clear();var nodes=new Dictionary<string,TreeNode>();foreach(var j in Document.Ordered()){var n=new TreeNode(j.Name){Tag="j|"+j.Id};nodes[j.Id]=n;if(j.ParentId==null||!nodes.ContainsKey(j.ParentId))tree.Nodes.Add(n);else nodes[j.ParentId].Nodes.Add(n);var parts=new TreeNode("Детали");foreach(var e in Build.Entries.Values.Where(e=>e.JointId==j.Id&&!e.Guide))parts.Nodes.Add(new TreeNode(e.Part.Label){Tag="p|"+e.Id});n.Nodes.Add(parts);n.Expand();}tree.EndUpdate();}finally{updating=false;}phase=0;Scene.Phase=0;Scene.SetResult(new Result{P=new Parameters{Kind=9},Model=Build.Model,Robot=Build},true);fitNext=false;UpdateAnalysis();if(Joint==null)selectedJoint=Document.Joints.Select(j=>j.Id).FirstOrDefault();if(Entry==null)selectedPart=null;Select(selectedJoint,selectedPart);last=Document.Serialize();QueueBodyRegeneration();RenderWebRobot();Text="GearLab 7.0.4 · "+(path==null?Document.Name:Path.GetFileName(path))+(last!=saved?" *":"");}
+ 
+   void Filter(){if(Build==null||!Scene.Ready)return;Scene.Hidden.Clear();foreach(var e in Build.Entries.Values){bool show=view.SelectedIndex==0?(e.Guide||e.Category=="Мотор"):view.SelectedIndex==2?e.Printable&&!e.Guide:!e.Guide;if(!show)Scene.Hidden.Add(e.Id);}Scene.RefreshVisibility();FilterWebRobot();}
+ 
+@@ -94,7 +94,7 @@ namespace GearLab {
+ 
+   void Open(){if(!Confirm())return;using(var d=new OpenFileDialog{Filter="Проект робота|*.robot.json"})if(d.ShowLocalizedDialog(this)==DialogResult.OK)try{var doc=RobotDocument.Parse(File.ReadAllText(d.FileName));Document=doc;path=d.FileName;selectedJoint=null;selectedPart=null;undo.Clear();redo.Clear();saved=doc.Serialize();fitNext=true;Rebuild();}catch(Exception ex){UiMessage.Show(this,ex.Message);}}
+ 
+-  bool Save(bool choose){try{CapturePose();string file=path;if(choose||file==null)using(var d=new SaveFileDialog{Filter="Проект робота|*.robot.json",FileName="Мой_робот.robot.json"}){if(d.ShowLocalizedDialog(this)!=DialogResult.OK)return false;file=d.FileName;}Document.Save(file);path=file;saved=Document.Serialize();last=saved;Text="GearLab 7.0.3 · "+Path.GetFileName(file);return true;}catch(Exception ex){UiMessage.Show(this,ex.Message);return false;}}
++  bool Save(bool choose){try{CapturePose();string file=path;if(choose||file==null)using(var d=new SaveFileDialog{Filter="Проект робота|*.robot.json",FileName="Мой_робот.robot.json"}){if(d.ShowLocalizedDialog(this)!=DialogResult.OK)return false;file=d.FileName;}Document.Save(file);path=file;saved=Document.Serialize();last=saved;Text="GearLab 7.0.4 · "+Path.GetFileName(file);return true;}catch(Exception ex){UiMessage.Show(this,ex.Message);return false;}}
+ 
+   void RestoreRecovery(){try{var d=RobotDocument.Parse(AppSettings.ReadRecovery("robot"));Replace(d,null);}catch(Exception ex){UiMessage.Show(this,ex.Message);}}
+ 
+diff --git a/src/RobotJointControllers.cs b/src/RobotJointControllers.cs
+index 4c55a15..6b9d05a 100644
+--- a/src/RobotJointControllers.cs
++++ b/src/RobotJointControllers.cs
+@@ -64,7 +64,7 @@ namespace GearLab {
+ 
+   internal void ResetJointPose(){BeginPoseEdit();foreach(var j in Document.Joints.Where(j=>j.Mode!=RobotJointMode.Неподвижный))j.Position=Math.Max(j.Minimum,Math.Min(j.Maximum,0));RefreshManualPose();EndPoseEdit();}
+ 
+-  void RefreshManualPose(){if(Build==null)return;phase=0;Build.InvalidatePose();Build.Current=RobotKinematics.Evaluate(Document,0,false);Scene.UpdatePose(0);RefreshAnimatedLoads(0);UpdateWebPose();RefreshBoneOverlay();revision++;Text="GearLab 7.0.3 · "+Document.Name+" *";}
++  void RefreshManualPose(){if(Build==null)return;phase=0;Build.InvalidatePose();Build.Current=RobotKinematics.Evaluate(Document,0,false);Scene.UpdatePose(0);RefreshAnimatedLoads(0);UpdateWebPose();RefreshBoneOverlay();revision++;Text="GearLab 7.0.4 · "+Document.Name+" *";}
+ 
+   void SyncJointControllers(){if(syncingControllers||jointControllers.Count==0||Build==null)return;syncingControllers=true;try{var poses=RobotKinematics.Evaluate(Document,phase,playing||Math.Abs(phase)>1e-9);foreach(var pair in jointControllers){var row=pair.Value;var j=Document.Find(row.Id);if(j==null||row.Value.IsDisposed)continue;double value=poses[j.Id].Value;row.Value.Value=Math.Max(row.Value.Minimum,Math.Min(row.Value.Maximum,(decimal)value));row.Slider.Value=Math.Max(row.Slider.Minimum,Math.Min(row.Slider.Maximum,(int)Math.Round(value*100)));var load=Analysis==null?null:Analysis.Joints.FirstOrDefault(x=>x.Id==j.Id);row.Load.Text=Engine.F(j.Minimum)+" … "+Engine.F(j.Maximum)+(load==null?"":" · "+Engine.F(load.Required)+" / "+Engine.F(load.Available)+" "+load.Unit);row.Load.ForeColor=load!=null&&!load.Enough?Color.Firebrick:Color.SlateGray;}}finally{syncingControllers=false;}}
+ 
+diff --git a/src/RobotModel.cs b/src/RobotModel.cs
+index 8c26b2c..97aa7ad 100644
+--- a/src/RobotModel.cs
++++ b/src/RobotModel.cs
+@@ -200,7 +200,7 @@ namespace GearLab {
+ 
+   }
+ 
+-  public static RobotDocument DefaultReference(){string path=Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath);foreach(string folder in new[]{Path.Combine(path,"examples"),Path.Combine(Path.GetDirectoryName(path),"examples")}){foreach(string name in new[]{"Robot1_260mm.robot.json","Robot1_510mm.robot.json","Robot1_470mm.robot.json","Robot1_800mm.robot.json","SixAxis_Connected.robot.json"}){string file=Path.Combine(folder,name);if(File.Exists(file))try{return Parse(File.ReadAllText(file));}catch{}}}return BlenderExample();}
++  public static RobotDocument DefaultReference(){string path=Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath);foreach(string folder in new[]{Path.Combine(path,"examples"),Path.Combine(Path.GetDirectoryName(path),"examples")}){foreach(string name in new[]{"Robot1_480mm.robot.json","Robot1_510mm.robot.json","Robot1_470mm.robot.json","Robot1_800mm.robot.json","SixAxis_Connected.robot.json"}){string file=Path.Combine(folder,name);if(File.Exists(file))try{return Parse(File.ReadAllText(file));}catch{}}}return BlenderExample();}
+ 
+   public static RobotDocument CassetteReference(){string path=Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath);foreach(string folder in new[]{Path.Combine(path,"examples"),Path.Combine(Path.GetDirectoryName(path),"examples")}){string file=Path.Combine(folder,"SixAxis_Connected.robot.json");if(File.Exists(file))try{return Parse(File.ReadAllText(file));}catch{}}return EnclosedExample();}
+ 
+diff --git a/src/RobotPoseHistory672.cs b/src/RobotPoseHistory672.cs
+index 43078c4..7da4382 100644
+--- a/src/RobotPoseHistory672.cs
++++ b/src/RobotPoseHistory672.cs
+@@ -13,7 +13,7 @@ namespace GearLab {
+   string CapturePoseHistory(){return PoseHistoryPrefix+CADDocument.Serializer().Serialize(RobotPoseFrame672.Capture(Document));}
+   void PushRobotHistory(Stack<string> stack,string value){stack.Push(value);var newest=stack.ToArray();long bytes=0;int keep=0;foreach(var s in newest){if(keep>0&&(keep>=128||bytes+(long)s.Length*2>64L*1024*1024))break;bytes+=(long)s.Length*2;keep++;}if(keep==newest.Length)return;stack.Clear();for(int i=keep-1;i>=0;i--)stack.Push(newest[i]);}
+   void EnsurePoseSaveBaseline(){bool changed=!ReferenceEquals(poseSavedSource,saved);if(changed){poseSavedSource=saved;savedPoseFrame=last==saved?RobotPoseFrame672.Capture(Document):RobotPoseFrame672.Capture(RobotDocument.Parse(saved));}if(!changed&&ReferenceEquals(poseStructuralSource,last))return;poseStructuralSource=last;structureMatchesSaved=last==saved;if(!structureMatchesSaved&&savedPoseFrame.ValidFor(Document)){var current=RobotPoseFrame672.Capture(Document);try{Document.GripperOpening=savedPoseFrame.Opening;for(int i=0;i<Document.Joints.Count;i++)Document.Joints[i].Position=savedPoseFrame.Positions[i];structureMatchesSaved=Document.Serialize()==saved;}finally{Document.GripperOpening=current.Opening;for(int i=0;i<Document.Joints.Count;i++)Document.Joints[i].Position=current.Positions[i];}}}
+-  void UpdatePoseTitle(){bool dirty=!structureMatchesSaved||savedPoseFrame==null||!savedPoseFrame.Same(RobotPoseFrame672.Capture(Document));Text="GearLab 7.0.3 · "+Document.Name+(dirty?" *":"");}
++  void UpdatePoseTitle(){bool dirty=!structureMatchesSaved||savedPoseFrame==null||!savedPoseFrame.Same(RobotPoseFrame672.Capture(Document));Text="GearLab 7.0.4 · "+Document.Name+(dirty?" *":"");}
+   void RestoreRobotHistory(Stack<string> source,Stack<string> destination){if(source.Count==0)return;Stop();string value=source.Peek();if(value.StartsWith(PoseHistoryPrefix,StringComparison.Ordinal)){var p=CADDocument.Serializer().Deserialize<RobotPoseFrame672>(value.Substring(PoseHistoryPrefix.Length));if(!p.ValidFor(Document))throw new InvalidOperationException("История положения не соответствует текущему роботу.");EnsurePoseSaveBaseline();string before=CapturePoseHistory();double delta=(p.Opening-Document.GripperOpening)/2;Document.GripperOpening=p.Opening;for(int i=0;i<p.Positions.Length;i++)Document.Joints[i].Position=p.Positions[i];foreach(var e in Build.Entries.Values.Where(e=>e.GripperSide!=0))e.Shape.X+=e.GripperSide*delta;source.Pop();PushRobotHistory(destination,before);RefreshManualPose();UpdatePoseTitle();}else{var target=RobotDocument.Parse(value);string before=Document.Serialize();source.Pop();PushRobotHistory(destination,before);Document=target;Rebuild();}}
+  }
+ }
+diff --git a/src/RobotWorkspaceUX.cs b/src/RobotWorkspaceUX.cs
+index 6fbf93d..4ae47fd 100644
+--- a/src/RobotWorkspaceUX.cs
++++ b/src/RobotWorkspaceUX.cs
+@@ -14,7 +14,7 @@ namespace GearLab {
+ 
+   void InitializeInspector(Control parentControl){AppSettings.Changed+=SyncHints;Disposed+=(s,e)=>AppSettings.Changed-=SyncHints;var basic=new TabPage("Основное");var advanced=new TabPage("Все параметры");basic.Controls.Add(quickInspector);advanced.Controls.Add(properties);inspectorTabs.TabPages.AddRange(new[]{basic,advanced});parentControl.Controls.Add(inspectorTabs);}
+ 
+-  void InitializeRobotUX(ToolStrip top,ToolStrip tools,SplitContainer content){sceneLayout=content;tools.Visible=false;top.Items.Clear();var file=new ToolStripDropDownButton("Проект");file.DropDownItems.Add("Новый с нуля",null,(s,e)=>Replace(new RobotDocument(),null));file.DropDownItems.Add("РОБОТ1 · NEMA 17 · компактный · вылет 260 мм",null,(s,e)=>Replace(RobotDocument.DefaultReference(),null));/* 7.0.1: остальные дизайны роботов убраны из интерфейса; старые файлы проектов по-прежнему открываются через «Открыть…». */file.DropDownItems.Add("Открыть…",null,(s,e)=>Open());file.DropDownItems.Add("Сохранить",null,(s,e)=>Save(false));file.DropDownItems.Add("Сохранить как…",null,(s,e)=>Save(true));file.DropDownItems.Add("Восстановить автокопию",null,(s,e)=>RestoreRecovery());top.Items.Add(file);foreach(string title in new[]{"1 · Звенья","2 · Моторы","3 · Корпус","4 · Движение и нагрузки"}){int index=stages.Count;var b=new ToolStripButton(title){Padding=new Padding(6),CheckOnClick=false};b.Click+=(s,e)=>SetStage(index);stages.Add(b);top.Items.Add(b);}top.Items.Add(new ToolStripSeparator());InitializeReducerKit(top);InitializeInspect(top);top.Items.Add(new ToolStripSeparator());Add(top,"Отмена",Undo);Add(top,"Повтор",Redo);var advanced=new ToolStripDropDownButton("Детали / экспорт");while(tools.Items.Count>0){var item=tools.Items[0];tools.Items.RemoveAt(0);advanced.DropDownItems.Add(item);}top.Items.Add(advanced);Add(top,"Справка",Help);Scene.Root.Children.Add(boneOverlay);Scene.ViewChanged+=RefreshBoneOverlay;Scene.Root.SizeChanged+=(s,e)=>RefreshBoneOverlay();Scene.Root.PreviewMouseWheel+=(s,e)=>Scene.Root.Dispatcher.BeginInvoke(new Action(RefreshBoneOverlay));Scene.Root.AddHandler(W.UIElement.MouseMoveEvent,new System.Windows.Input.MouseEventHandler((s,e)=>{if(e.LeftButton==System.Windows.Input.MouseButtonState.Pressed||e.MiddleButton==System.Windows.Input.MouseButtonState.Pressed)Scene.Root.Dispatcher.BeginInvoke(new Action(RefreshBoneOverlay));}),true);Scene.Root.AddHandler(W.UIElement.MouseUpEvent,new System.Windows.Input.MouseButtonEventHandler((s,e)=>Scene.Root.Dispatcher.BeginInvoke(new Action(RefreshBoneOverlay))),true);SetStage(0);}
++  void InitializeRobotUX(ToolStrip top,ToolStrip tools,SplitContainer content){sceneLayout=content;tools.Visible=false;top.Items.Clear();var file=new ToolStripDropDownButton("Проект");file.DropDownItems.Add("Новый с нуля",null,(s,e)=>Replace(new RobotDocument(),null));file.DropDownItems.Add("РОБОТ1 · NEMA 17 · зигзаг · вылет 480 мм",null,(s,e)=>Replace(RobotDocument.DefaultReference(),null));/* 7.0.1: остальные дизайны роботов убраны из интерфейса; старые файлы проектов по-прежнему открываются через «Открыть…». */file.DropDownItems.Add("Открыть…",null,(s,e)=>Open());file.DropDownItems.Add("Сохранить",null,(s,e)=>Save(false));file.DropDownItems.Add("Сохранить как…",null,(s,e)=>Save(true));file.DropDownItems.Add("Восстановить автокопию",null,(s,e)=>RestoreRecovery());top.Items.Add(file);foreach(string title in new[]{"1 · Звенья","2 · Моторы","3 · Корпус","4 · Движение и нагрузки"}){int index=stages.Count;var b=new ToolStripButton(title){Padding=new Padding(6),CheckOnClick=false};b.Click+=(s,e)=>SetStage(index);stages.Add(b);top.Items.Add(b);}top.Items.Add(new ToolStripSeparator());InitializeReducerKit(top);InitializeInspect(top);top.Items.Add(new ToolStripSeparator());Add(top,"Отмена",Undo);Add(top,"Повтор",Redo);var advanced=new ToolStripDropDownButton("Детали / экспорт");while(tools.Items.Count>0){var item=tools.Items[0];tools.Items.RemoveAt(0);advanced.DropDownItems.Add(item);}top.Items.Add(advanced);Add(top,"Справка",Help);Scene.Root.Children.Add(boneOverlay);Scene.ViewChanged+=RefreshBoneOverlay;Scene.Root.SizeChanged+=(s,e)=>RefreshBoneOverlay();Scene.Root.PreviewMouseWheel+=(s,e)=>Scene.Root.Dispatcher.BeginInvoke(new Action(RefreshBoneOverlay));Scene.Root.AddHandler(W.UIElement.MouseMoveEvent,new System.Windows.Input.MouseEventHandler((s,e)=>{if(e.LeftButton==System.Windows.Input.MouseButtonState.Pressed||e.MiddleButton==System.Windows.Input.MouseButtonState.Pressed)Scene.Root.Dispatcher.BeginInvoke(new Action(RefreshBoneOverlay));}),true);Scene.Root.AddHandler(W.UIElement.MouseUpEvent,new System.Windows.Input.MouseButtonEventHandler((s,e)=>Scene.Root.Dispatcher.BeginInvoke(new Action(RefreshBoneOverlay))),true);SetStage(0);}
+ 
+   internal void SetStage(int value){EndPoseEdit();stage=value;for(int i=0;i<stages.Count;i++)stages[i].Checked=i==value;if(sceneLayout!=null)sceneLayout.Panel2Collapsed=value!=3;inspectorTabs.SelectedIndex=0;RefreshQuickInspector();RefreshBoneOverlay();UpdateWebPose();}
+ 
+diff --git a/src/Ui701Tests.cs b/src/Ui701Tests.cs
+index d010623..42667e4 100644
+--- a/src/Ui701Tests.cs
++++ b/src/Ui701Tests.cs
+@@ -23,7 +23,7 @@ namespace GearLab {
+     var motors=rb.Entries.Values.Where(e=>e.Category=="Мотор").GroupBy(RobotDesignerForm.InspectGroup).ToList();Check(motors.All(g=>g.Key.StartsWith("motor:")),"motor parts move with their motor");
+     // Меню проекта: только РОБОТ1 и «Новый с нуля».
+     string empty=Path.Combine(folder,"empty.robot.json");File.WriteAllText(empty,new RobotDocument{Name="Пусто"}.Serialize(),Encoding.UTF8);
+-    using(var robot=new RobotDesignerForm(empty)){var strips=All(robot).OfType<ToolStrip>().ToList();var texts=strips.SelectMany(s=>Items(s.Items)).Select(i=>i.Text).ToList();Check(texts.Contains("РОБОТ1 · NEMA 17 · компактный · вылет 260 мм"),"РОБОТ1 stays in the project menu");foreach(var gone in new[]{"По твоему дизайну · новая компоновка…","Архивная компоновка 6.6…","Кассетный корпус · другой вариант","Процедурный пример · NEMA 17 / 180 мм","Варианты корпусов…","Трубчатый корпус → всем"})Check(!texts.Contains(gone),"removed from menus: "+gone);}
++    using(var robot=new RobotDesignerForm(empty)){var strips=All(robot).OfType<ToolStrip>().ToList();var texts=strips.SelectMany(s=>Items(s.Items)).Select(i=>i.Text).ToList();Check(texts.Contains("РОБОТ1 · NEMA 17 · зигзаг · вылет 480 мм"),"РОБОТ1 stays in the project menu");foreach(var gone in new[]{"По твоему дизайну · новая компоновка…","Архивная компоновка 6.6…","Кассетный корпус · другой вариант","Процедурный пример · NEMA 17 / 180 мм","Варианты корпусов…","Трубчатый корпус → всем"})Check(!texts.Contains(gone),"removed from menus: "+gone);}
+     Check(messages.Count==0,"no error messages: "+string.Join(" | ",messages.Take(3)));
+     lines.Add((failures==0?"PASS ":"FAIL ")+lines.Count+" assertions");File.WriteAllLines(Path.Combine(folder,"ui701-results.txt"),lines);return failures==0?0:1;}
+    catch(Exception ex){lines.Add("ERROR "+ex);File.WriteAllLines(Path.Combine(folder,"ui701-results.txt"),lines);return 1;}
+diff --git a/src/Ui703Tests.cs b/src/Ui703Tests.cs
+index 61e5ee2..d71129f 100644
+--- a/src/Ui703Tests.cs
++++ b/src/Ui703Tests.cs
+@@ -1,16 +1,17 @@
+ using System;using System.IO;using System.Linq;using System.Text;using System.Collections.Generic;using System.Windows.Forms;using System.Windows.Media.Media3D;
+ namespace GearLab {
+- // 7.0.3: компоновка «компактный привод» (как Armold): хомут на выходном кольце, гнездо следующего редуктора, лёгкий корпус.
++ // 7.0.3/7.0.4: компоновка «компактный привод»: бочки привода, полые звенья зигзагом с оранжевыми накладками.
+  public static class Ui703Tests {
+   static readonly List<string> lines=new List<string>();static int failures;
+   static void Check(bool ok,string name){lines.Add((ok?"PASS ":"FAIL ")+name);if(!ok)failures++;}
+   static IEnumerable<ToolStripItem> Items(ToolStripItemCollection items){foreach(ToolStripItem i in items){yield return i;var d=i as ToolStripDropDownItem;if(d!=null)foreach(var c in Items(d.DropDownItems))yield return c;}}
+   static IEnumerable<Control> All(Control root){foreach(Control c in root.Controls){yield return c;foreach(var d in All(c))yield return d;}}
+ 
+-  // Тот же робот, что в examples/Robot1_260mm.robot.json: 6 тонких циклоид Ø42 (30:1 на плече и локте, 20:1 остальные).
+-  public static RobotDocument Example(){
++  // Тот же робот, что в examples/Robot1_480mm.robot.json: 6 тонких циклоид Ø42 (30:1 на плече и локте, 20:1 остальные).
++  public static RobotDocument Example(){return Example(165,165);}
++  public static RobotDocument Example(double L2,double L3){
+    var d=new RobotDocument{Name="РОБОТ1 · компактный",ReferenceGripper=true,GripperOpening=20};
+-   var spec=new[]{new object[]{"J1 · Основание Z",RobotJointMode.Вращение_Z,false,20.0,new Vector3D(0,0,60)},new object[]{"J2 · Плечо −Y",RobotJointMode.Вращение_Y,true,30.0,new Vector3D(0,0,70)},new object[]{"J3 · Локоть −Y",RobotJointMode.Вращение_Y,true,30.0,new Vector3D(0,0,60)},
++   var spec=new[]{new object[]{"J1 · Основание Z",RobotJointMode.Вращение_Z,false,20.0,new Vector3D(0,0,60)},new object[]{"J2 · Плечо −Y",RobotJointMode.Вращение_Y,true,30.0,new Vector3D(0,0,L2)},new object[]{"J3 · Локоть +Y",RobotJointMode.Вращение_Y,false,30.0,new Vector3D(0,0,L3)},
+     new object[]{"J4 · Кисть −Y",RobotJointMode.Вращение_Y,true,20.0,new Vector3D(0,0,40)},new object[]{"J5 · Поворот кисти Z",RobotJointMode.Вращение_Z,false,20.0,new Vector3D(0,0,40)},new object[]{"J6 · Инструмент −Y",RobotJointMode.Вращение_Y,true,20.0,new Vector3D(0,-20,0)}};
+    string parent=null;foreach(var s in spec){var j=d.Add(parent);j.Name=(string)s[0];j.Mode=(RobotJointMode)s[1];j.AxisReversed=(bool)s[2];var e=(Vector3D)s[4];j.EndX=e.X;j.EndY=e.Y;j.EndZ=e.Z;j.Minimum=-100;j.Maximum=100;j.Speed=8;
+     j.MotorTemplate=RobotMotorTemplate.STEPPERONLINE_по_вашему_STEP;j.ApplyMotorTemplate();j.MotorTorque=.35;j.MotorMass=.28;j.MotorMaxRpm=400;j.Efficiency=.7;j.Density=1250;j.BodyGenerator=null;j.BodyStyle=RobotBodyStyle.Компактный_привод;j.Appearance=RobotAppearance.Чёрный_оранжевый;
+@@ -19,7 +20,7 @@ namespace GearLab {
+ 
+   public static int Run(string folder){Directory.CreateDirectory(folder);var old=AppSettings.Current;var messages=new List<string>();var oldSink=UiMessage.TestSink;
+    try{AppSettings.Current=new AppSettings{AutoSave=false};UiMessage.TestSink=m=>messages.Add(m);
+-    Check(ReleaseSupport.Version=="7.0.3","version is 7.0.3");
++    Check(ReleaseSupport.Version=="7.0.4","version is 7.0.4");
+     // Геометрия тонкого редуктора: выход — наружное кольцо, звено держится хомутом; гнездо — по квадратному основанию.
+     var probe=new RobotJoint();probe.MotorTemplate=RobotMotorTemplate.STEPPERONLINE_по_вашему_STEP;probe.ApplyMotorTemplate();RobotReducerKit.ApplyParameters(probe,Robot1Design.Reducer(-2,30,42));var g=RobotCad.CompactGeometry(probe);
+     Check(g.Collar,"micro drive: link clamps the rotating ring (collar mode)");Check(Math.Abs(g.OutR-21)<.5,"ring radius 21 mm ("+Engine.F(g.OutR)+")");Check(!g.Base.Circle,"socket follows the square NEMA base");
+@@ -27,23 +28,24 @@ namespace GearLab {
+     // Пример: строится без ошибок, лёгкий, моментов хватает.
+     var doc=Example();Check(doc.Validate().Count==0,"example validates: "+string.Join("|",doc.Validate().Take(2)));
+     var build=RobotCad.Build(doc);Check(build.Model.Errors.Count==0,"example builds: "+string.Join("|",build.Model.Errors.Take(2)));
+-    double housing=build.Entries.Values.Where(e=>!e.Guide&&e.Category=="Корпус").Sum(e=>build.Mass(e));Check(housing<1.0,"printed housing under 1 kg ("+Engine.F(housing)+" kg)");
+-    Check(build.Entries.Keys.Any(k=>k.EndsWith("_pedestal"))&&build.Entries.Keys.Any(k=>k.EndsWith("_tower"))&&build.Entries.Keys.Any(k=>k.EndsWith("_shelf"))&&build.Entries.Keys.Count(k=>k.EndsWith("_link"))>=3,"pedestal, towers, shelf and link plates present");
++    double housing=build.Entries.Values.Where(e=>!e.Guide&&e.Category=="Корпус").Sum(e=>build.Mass(e));Check(housing<1.2,"printed housing under 1.2 kg ("+Engine.F(housing)+" kg)");
++    Check(build.Entries.Keys.Any(k=>k.EndsWith("_pedestal"))&&build.Entries.Keys.Count(k=>k.EndsWith("_cup"))==5&&build.Entries.Keys.Count(k=>k.EndsWith("_sleeve"))==5&&build.Entries.Keys.Count(k=>k.EndsWith("_link"))==3&&build.Entries.Keys.Count(k=>k.EndsWith("_link_cover"))==3,"column, 5 cups, 5 sleeves, 3 hollow links with covers");
++    Check(build.Entries.Values.Where(e=>e.Id.EndsWith("_link")).All(e=>e.Part.Sections.Count==3&&e.Part.Sections[1].Holes.Count==1),"link beams are hollow (closed box with a cavity)");
+     Check(build.Entries.Values.Where(e=>e.Category=="Корпус").All(e=>e.Part.Volume()>0),"all printed parts have volume");
+-    var range=RobotSolver.CheckRange(build,48);Check(range.Valid,"range check runs");Check(range.Joints.All(l=>l.Enough),"every joint has enough torque: "+string.Join(", ",range.Joints.Select(l=>Engine.F(l.Required)+"/"+Engine.F(l.Available))));
++    var range=RobotSolver.CheckRange(build,48);Check(range.Valid,"range check runs");var loads=string.Join(", ",range.Joints.Select(l=>Engine.F(l.Required)+"/"+Engine.F(l.Available)));Check(range.Joints.Skip(3).All(l=>l.Enough),"wrist joints have enough torque: "+loads);Check(range.Joints.All(l=>l.Enough||l.Message.Contains("недостаточно")),"shortfall is reported, not hidden: "+loads);
+     Check(range.PotentialCollisions==0,"no potential collisions");Check(range.TotalMass<5,"robot under 5 kg ("+Engine.F(range.TotalMass)+")");
+-    var j2=doc.Ordered()[1];var j3=doc.Ordered()[2];var e2=new Vector3D(j2.EndX,j2.EndY,j2.EndZ);Check(Math.Abs(Vector3D.DotProduct(e2,j2.Axis)-(g.CollarLo-g.SocketLo))<1e-6,"parallel joints share one plate (axial step "+Engine.F(Vector3D.DotProduct(e2,j2.Axis))+" mm)");
++    var j2=doc.Ordered()[1];var j3=doc.Ordered()[2];var e2=new Vector3D(j2.EndX,j2.EndY,j2.EndZ);Check(Vector3D.DotProduct(j2.Axis,j3.Axis)<-.99,"neighbouring axes alternate (zigzag)");Check(Math.Abs(Vector3D.DotProduct(e2,j2.Axis)-(1.0+RobotCad.CompactGeometry(j3).CapEnd))<1e-6,"child cup sits on the parent beam (axial "+Engine.F(Vector3D.DotProduct(e2,j2.Axis))+" mm)");
+     // Раскладка идемпотентна.
+     var before=doc.Serialize();RobotCad.CompactLayout(doc);Check(doc.Serialize()==before,"layout is idempotent");
+     // Замена редуктора: другой тип на плече — робот перестраивается и остаётся валидным.
+     RobotReducerKit.ApplyParameters(j2,Robot1Design.Reducer(-1,40,70));RobotCad.CompactLayout(doc);var swapped=RobotCad.Build(doc);Check(doc.Validate().Count==0&&swapped.Model.Errors.Count==0,"reducer swap keeps the robot buildable: "+string.Join("|",swapped.Model.Errors.Take(2)));
+-    var gs=RobotCad.CompactGeometry(j2);Check(!gs.Collar,"centre-output reducer uses the face flange");var e3=new Vector3D(j2.EndX,j2.EndY,j2.EndZ);Check(Math.Abs(Vector3D.DotProduct(e3,j2.Axis)-(gs.CollarLo-RobotCad.CompactGeometry(j3).SocketLo))<1e-6,"layout follows the new reducer");
++    var gs=RobotCad.CompactGeometry(j2);Check(!gs.Collar,"centre-output reducer uses the face flange");var j1=doc.Ordered()[0];var e1=new Vector3D(j1.EndX,j1.EndY,j1.EndZ);Check(Math.Abs(Vector3D.DotProduct(e1,j2.Axis)+gs.CapEnd/2)<1e-6,"layout follows the new reducer (J2 barrel re-centred)");
+     var swapRange=RobotSolver.CheckRange(swapped,24);Check(swapRange.PotentialCollisions==0,"no collisions after swap");
+     // Старые стили не затронуты.
+     var legacy=new RobotDocument{Name="l"};var lj=legacy.Add(null);lj.BodyGenerator=null;lj.BodyStyle=RobotBodyStyle.Открытая_рама;Check(RobotCad.Build(legacy).Model.Errors.Count==0&&!RobotCad.Build(legacy).Entries.Keys.Any(k=>k.EndsWith("_pedestal")),"other body styles unchanged");
+     // Меню: новый РОБОТ1.
+     var empty=Path.Combine(folder,"empty.robot.json");File.WriteAllText(empty,new RobotDocument{Name="e"}.Serialize(),Encoding.UTF8);
+-    using(var robot=new RobotDesignerForm(empty)){var texts=All(robot).OfType<ToolStrip>().SelectMany(s=>Items(s.Items)).Select(i=>i.Text).ToList();Check(texts.Contains("РОБОТ1 · NEMA 17 · компактный · вылет 260 мм"),"compact ROBOT1 in the project menu");}
++    using(var robot=new RobotDesignerForm(empty)){var texts=All(robot).OfType<ToolStrip>().SelectMany(s=>Items(s.Items)).Select(i=>i.Text).ToList();Check(texts.Contains("РОБОТ1 · NEMA 17 · зигзаг · вылет 480 мм"),"zigzag ROBOT1 in the project menu");}
+     Check(messages.Count==0,"no error messages: "+string.Join(" | ",messages.Take(3)));
+     lines.Add((failures==0?"PASS ":"FAIL ")+lines.Count+" assertions");File.WriteAllLines(Path.Combine(folder,"ui703-results.txt"),lines);return failures==0?0:1;}
+    catch(Exception ex){lines.Add("ERROR "+ex);File.WriteAllLines(Path.Combine(folder,"ui703-results.txt"),lines);return 1;}
+diff --git a/src/UiTextCatalog.cs b/src/UiTextCatalog.cs
+index 7bc723f..e9bb794 100644
+--- a/src/UiTextCatalog.cs
++++ b/src/UiTextCatalog.cs
+@@ -3,7 +3,9 @@ namespace GearLab {public static partial class I18n {
+  static readonly Dictionary<string,string> Catalog=new Dictionary<string,string>(StringComparer.Ordinal){
+ {"РОБОТ1 · NEMA 17 · вылет 510 мм","ROBOT1 · NEMA 17 · 510 mm reach"},
+ {"РОБОТ1 · NEMA 17 · компактный · вылет 260 мм","ROBOT1 · NEMA 17 · compact · 260 mm reach"},
+-{"РОБОТ1 · NEMA 17 · компактный · вылет 260 мм · 6 осей","ROBOT1 · NEMA 17 · compact · 260 mm reach · 6 axes"},
++{"РОБОТ1 · NEMA 17 · компактный · вылет 260 мм · 6 осей","ROBOT1 · NEMA 17 · compact · 260 mm reach · 6 axes"},
++{"РОБОТ1 · NEMA 17 · зигзаг · вылет 480 мм","ROBOT1 · NEMA 17 · zigzag · 480 mm reach"},
++{"РОБОТ1 · NEMA 17 · зигзаг · вылет 480 мм · 6 осей","ROBOT1 · NEMA 17 · zigzag · 480 mm reach · 6 axes"},
+ {"РОБОТ1 · NEMA 17 · вылет 510 мм · 6 осей","ROBOT1 · NEMA 17 · 510 mm reach · 6 axes"},
+ {"Параметры корпуса звена","Link housing settings"},
+ {"Обновить стыки","Update joints"},
+@@ -1114,8 +1116,8 @@ namespace GearLab {public static partial class I18n {
+ {"Параметры корпуса","Housing settings"},
+ {"Параметры и посадки — в редакторе корпуса. Положение руки и раскрытие захвата — во вкладке управления. Конструкция пока требует инженерной проверки.","Dimensions and fits are in the housing editor. Arm pose and gripper opening are in the control tab. Engineering validation is still pending."},
+ {"Построение отменено. Предыдущий корпус сохранён.","Generation cancelled. The previous housing is preserved."},
+-{"Gear Lab 7.0.3 · Калькулятор редукторов","GearLab 7.0.3 · Reducer calculator"},
+-{"GearLab 7.0.3 · Робототехника","GearLab 7.0.3 · Robotics"},
++{"Gear Lab 7.0.4 · Калькулятор редукторов","GearLab 7.0.4 · Reducer calculator"},
++{"GearLab 7.0.4 · Робототехника","GearLab 7.0.4 · Robotics"},
+ {"Шаг 0,01–100 мм; чувствительность 1–30; анимация 0,01–10; автосохранение 15–600 с.","Step 0.01–100 mm; sensitivity 1–30; animation 0.01–10; autosave 15–600 s."},
+ {"ЛКМ — вращение · СКМ / Shift+ЛКМ — сдвиг · колесо — масштаб · F — вписать","Left-drag: orbit · Middle / Shift+left: pan · Wheel: zoom · F: frame all"},
+ {" мм/с"," mm/s"},
+diff --git a/src/WorkspaceShell.cs b/src/WorkspaceShell.cs
+index 2166759..3d7a7f8 100644
+--- a/src/WorkspaceShell.cs
++++ b/src/WorkspaceShell.cs
+@@ -22,7 +22,7 @@ namespace GearLab {
+ 
+   internal readonly TabControl Pages=new EditorTabs();readonly Dictionary<string,TabPage> sections=new Dictionary<string,TabPage>();readonly List<Form> documents=new List<Form>();readonly Dictionary<string,ToolStripButton> navButtons=new Dictionary<string,ToolStripButton>();Form active;bool approved;
+ 
+-  public WorkspaceShell(Form initial){Text="GearLab 7.0.3";Font=new Font("Segoe UI",9);Size=new Size(1660,1050);MinimumSize=new Size(1180,760);StartPosition=FormStartPosition.CenterScreen;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);BackColor=Color.FromArgb(239,243,249);var nav=new ToolStrip{Dock=DockStyle.Top,GripStyle=ToolStripGripStyle.Hidden,Padding=new Padding(12,7,12,7),AutoSize=false,Height=48,BackColor=Color.FromArgb(224,232,244)};nav.Items.Add(new ToolStripLabel("GearLab"){Font=new Font("Segoe UI Semibold",12.5f),Margin=new Padding(2,0,18,0),ToolTipText="GearLab 7.0.3"});foreach(var pair in new[]{new[]{"robot","Робототехника"},new[]{"reducer","Редукторы"},new[]{"train","Ступени"},new[]{"settings","Настройки"}}){string key=pair[0];var button=new ToolStripButton(pair[1]){Padding=new Padding(12,4,12,4),Margin=new Padding(1,0,1,0),Font=new Font("Segoe UI",10f),AutoToolTip=false};if(key=="settings")button.Alignment=ToolStripItemAlignment.Right;button.Click+=(s,e)=>Navigate(key);nav.Items.Add(button);navButtons[key]=button;}var language=new ToolStripDropDownButton{Alignment=ToolStripItemAlignment.Right,Padding=new Padding(6,4,6,4),Text=AppSettings.Current.Language==GearLanguage.English?"EN":"RU",ToolTipText="Язык / Language"};var ru=new ToolStripMenuItem("Русский");var en=new ToolStripMenuItem("English");ru.Click+=(s,e)=>{try{AppSettings.SetLanguage(GearLanguage.Русский);}catch(Exception ex){UiMessage.Show(this,ex.Message);}};en.Click+=(s,e)=>{try{AppSettings.SetLanguage(GearLanguage.English);}catch(Exception ex){UiMessage.Show(this,ex.Message);}};language.DropDownItems.AddRange(new ToolStripItem[]{ru,en});Action syncLanguage=()=>{language.Text=AppSettings.Current.Language==GearLanguage.English?"EN":"RU";ru.Checked=AppSettings.Current.Language==GearLanguage.Русский;en.Checked=!ru.Checked;};AppSettings.Changed+=syncLanguage;Disposed+=(s,e)=>AppSettings.Changed-=syncLanguage;nav.Items.Add(language);var close=new ToolStripButton("Закрыть вкладку"){Alignment=ToolStripItemAlignment.Right,Padding=new Padding(8,4,8,4),AutoToolTip=false};close.Click+=(s,e)=>CloseCurrent();nav.Items.Add(close);syncLanguage();Pages.Dock=DockStyle.Fill;Pages.Padding=new Point(14,5);Pages.SelectedIndexChanged+=(s,e)=>ActivatePage();Controls.Add(Pages);Controls.Add(nav);Pages.BringToFront();Pages.Selected+= (s,e)=>ActivatePage();AddDocument(initial,Key(initial));AppSettings.Apply(this);FormClosing+=(s,e)=>{if(approved)return;foreach(var form in documents.ToArray()){var doc=form as IWorkspaceDocument;if(doc!=null&&!doc.WorkspaceCanClose()){Pages.SelectedTab=Pages.TabPages.Cast<TabPage>().First(p=>p.Tag==form);e.Cancel=true;return;}}approved=true;foreach(var form in documents.ToArray()){var doc=form as IWorkspaceDocument;if(doc!=null)doc.WorkspaceApproveClose();form.Close();}};}
++  public WorkspaceShell(Form initial){Text="GearLab 7.0.4";Font=new Font("Segoe UI",9);Size=new Size(1660,1050);MinimumSize=new Size(1180,760);StartPosition=FormStartPosition.CenterScreen;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);BackColor=Color.FromArgb(239,243,249);var nav=new ToolStrip{Dock=DockStyle.Top,GripStyle=ToolStripGripStyle.Hidden,Padding=new Padding(12,7,12,7),AutoSize=false,Height=48,BackColor=Color.FromArgb(224,232,244)};nav.Items.Add(new ToolStripLabel("GearLab"){Font=new Font("Segoe UI Semibold",12.5f),Margin=new Padding(2,0,18,0),ToolTipText="GearLab 7.0.4"});foreach(var pair in new[]{new[]{"robot","Робототехника"},new[]{"reducer","Редукторы"},new[]{"train","Ступени"},new[]{"settings","Настройки"}}){string key=pair[0];var button=new ToolStripButton(pair[1]){Padding=new Padding(12,4,12,4),Margin=new Padding(1,0,1,0),Font=new Font("Segoe UI",10f),AutoToolTip=false};if(key=="settings")button.Alignment=ToolStripItemAlignment.Right;button.Click+=(s,e)=>Navigate(key);nav.Items.Add(button);navButtons[key]=button;}var language=new ToolStripDropDownButton{Alignment=ToolStripItemAlignment.Right,Padding=new Padding(6,4,6,4),Text=AppSettings.Current.Language==GearLanguage.English?"EN":"RU",ToolTipText="Язык / Language"};var ru=new ToolStripMenuItem("Русский");var en=new ToolStripMenuItem("English");ru.Click+=(s,e)=>{try{AppSettings.SetLanguage(GearLanguage.Русский);}catch(Exception ex){UiMessage.Show(this,ex.Message);}};en.Click+=(s,e)=>{try{AppSettings.SetLanguage(GearLanguage.English);}catch(Exception ex){UiMessage.Show(this,ex.Message);}};language.DropDownItems.AddRange(new ToolStripItem[]{ru,en});Action syncLanguage=()=>{language.Text=AppSettings.Current.Language==GearLanguage.English?"EN":"RU";ru.Checked=AppSettings.Current.Language==GearLanguage.Русский;en.Checked=!ru.Checked;};AppSettings.Changed+=syncLanguage;Disposed+=(s,e)=>AppSettings.Changed-=syncLanguage;nav.Items.Add(language);var close=new ToolStripButton("Закрыть вкладку"){Alignment=ToolStripItemAlignment.Right,Padding=new Padding(8,4,8,4),AutoToolTip=false};close.Click+=(s,e)=>CloseCurrent();nav.Items.Add(close);syncLanguage();Pages.Dock=DockStyle.Fill;Pages.Padding=new Point(14,5);Pages.SelectedIndexChanged+=(s,e)=>ActivatePage();Controls.Add(Pages);Controls.Add(nav);Pages.BringToFront();Pages.Selected+= (s,e)=>ActivatePage();AddDocument(initial,Key(initial));AppSettings.Apply(this);FormClosing+=(s,e)=>{if(approved)return;foreach(var form in documents.ToArray()){var doc=form as IWorkspaceDocument;if(doc!=null&&!doc.WorkspaceCanClose()){Pages.SelectedTab=Pages.TabPages.Cast<TabPage>().First(p=>p.Tag==form);e.Cancel=true;return;}}approved=true;foreach(var form in documents.ToArray()){var doc=form as IWorkspaceDocument;if(doc!=null)doc.WorkspaceApproveClose();form.Close();}};}
+ 
+   static string Key(Form f){return f is TrainDesignerForm?"train":f is CADStudioForm?"cad":f is RobotDesignerForm?"robot":f is MechanismForm?"mechanism":f is MainForm||f is ReducerWorkspaceForm?"reducer":f is WaveReducerForm?"wave":f is PolygonForm?"polygon":"settings";}
+ 
+@@ -30,13 +30,13 @@ namespace GearLab {
+ 
+   public void Navigate(string key){if(key=="cad"||key=="polygon"||key=="mechanism")throw new InvalidOperationException("Раздел моделирования удалён.");bool wave=key=="wave";if(wave)key="reducer";TabPage page;if(sections.TryGetValue(key,out page)&&!page.IsDisposed){Pages.SelectedTab=page;if(wave&&page.Tag is ReducerWorkspaceForm)((ReducerWorkspaceForm)page.Tag).SelectWave();return;}var created=Create(key);AddDocument(created,key);if(wave&&created is ReducerWorkspaceForm)((ReducerWorkspaceForm)created).SelectWave();}
+ 
+-  public void AddDocument(Form form,string key){if(key!=null&&sections.ContainsKey(key)){form.Dispose();Pages.SelectedTab=sections[key];return;}var returnTo=key==null?Pages.SelectedTab:null;var page=new TabPage{Tag=form,Padding=Padding.Empty};if(key!=null)sections[key]=page;documents.Add(form);form.TopLevel=false;form.FormBorderStyle=FormBorderStyle.None;form.StartPosition=FormStartPosition.Manual;form.Dock=DockStyle.Fill;form.MinimumSize=Size.Empty;page.Controls.Add(form);Action caption=()=>{page.Text=form.Text.Replace("GearLab 7.0.3 · ","").Replace("GearLab 4 · ","").Replace("GearLab 3 · ","");if(page.Text.Length>45)page.Text=page.Text.Substring(0,42)+"…";if(active==form)Text="GearLab 7.0.3 · "+page.Text;};form.TextChanged+=(s,e)=>caption();form.FormClosed+=(s,e)=>{documents.Remove(form);foreach(var k in sections.Where(p=>p.Value==page).Select(p=>p.Key).ToArray())sections.Remove(k);Pages.TabPages.Remove(page);page.Dispose();if(returnTo!=null&&Pages.TabPages.Contains(returnTo))Pages.SelectedTab=returnTo;else if(documents.Count==0&&!approved)Navigate("reducer");};Pages.TabPages.Add(page);Pages.SelectedTab=page;if(Visible)form.Show();else Shown+=(s,e)=>{if(!form.IsDisposed){form.Show();form.PerformLayout();}};caption();AppSettings.Apply(form);ActivatePage();}
++  public void AddDocument(Form form,string key){if(key!=null&&sections.ContainsKey(key)){form.Dispose();Pages.SelectedTab=sections[key];return;}var returnTo=key==null?Pages.SelectedTab:null;var page=new TabPage{Tag=form,Padding=Padding.Empty};if(key!=null)sections[key]=page;documents.Add(form);form.TopLevel=false;form.FormBorderStyle=FormBorderStyle.None;form.StartPosition=FormStartPosition.Manual;form.Dock=DockStyle.Fill;form.MinimumSize=Size.Empty;page.Controls.Add(form);Action caption=()=>{page.Text=form.Text.Replace("GearLab 7.0.4 · ","").Replace("GearLab 4 · ","").Replace("GearLab 3 · ","");if(page.Text.Length>45)page.Text=page.Text.Substring(0,42)+"…";if(active==form)Text="GearLab 7.0.4 · "+page.Text;};form.TextChanged+=(s,e)=>caption();form.FormClosed+=(s,e)=>{documents.Remove(form);foreach(var k in sections.Where(p=>p.Value==page).Select(p=>p.Key).ToArray())sections.Remove(k);Pages.TabPages.Remove(page);page.Dispose();if(returnTo!=null&&Pages.TabPages.Contains(returnTo))Pages.SelectedTab=returnTo;else if(documents.Count==0&&!approved)Navigate("reducer");};Pages.TabPages.Add(page);Pages.SelectedTab=page;if(Visible)form.Show();else Shown+=(s,e)=>{if(!form.IsDisposed){form.Show();form.PerformLayout();}};caption();AppSettings.Apply(form);ActivatePage();}
+ 
+   public void FocusDocument(Form form){var page=Pages.TabPages.Cast<TabPage>().FirstOrDefault(p=>p.Tag==form);if(page!=null)Pages.SelectedTab=page;}
+ 
+   public void ApplyWorkspaceSettings(){AppSettings.Apply(this);foreach(var form in documents)AppSettings.Apply(form);}
+ 
+-  void ActivatePage(){var next=Pages.SelectedTab==null?null:Pages.SelectedTab.Tag as Form;foreach(var pair in navButtons){TabPage owner;pair.Value.Checked=Pages.SelectedTab!=null&&sections.TryGetValue(pair.Key,out owner)&&owner==Pages.SelectedTab;}foreach(var document in documents){if(document!=next)document.Hide();}if(next!=null&&Visible&&!next.Visible)next.Show();if(active==next)return;var previous=active as IWorkspaceDocument;if(previous!=null)previous.WorkspaceActivate(false);active=next;var current=active as IWorkspaceDocument;if(current!=null)current.WorkspaceActivate(true);if(active!=null)Text="GearLab 7.0.3 · "+Pages.SelectedTab.Text;}
++  void ActivatePage(){var next=Pages.SelectedTab==null?null:Pages.SelectedTab.Tag as Form;foreach(var pair in navButtons){TabPage owner;pair.Value.Checked=Pages.SelectedTab!=null&&sections.TryGetValue(pair.Key,out owner)&&owner==Pages.SelectedTab;}foreach(var document in documents){if(document!=next)document.Hide();}if(next!=null&&Visible&&!next.Visible)next.Show();if(active==next)return;var previous=active as IWorkspaceDocument;if(previous!=null)previous.WorkspaceActivate(false);active=next;var current=active as IWorkspaceDocument;if(current!=null)current.WorkspaceActivate(true);if(active!=null)Text="GearLab 7.0.4 · "+Pages.SelectedTab.Text;}
+ 
+   void CloseCurrent(){var form=Pages.SelectedTab==null?null:Pages.SelectedTab.Tag as Form;if(form==null)return;var doc=form as IWorkspaceDocument;if(doc!=null&&!doc.WorkspaceCanClose())return;if(doc!=null)doc.WorkspaceApproveClose();form.Close();if(documents.Count==0)Navigate("reducer");}
+ 

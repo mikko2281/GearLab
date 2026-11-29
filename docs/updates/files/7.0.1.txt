@@ -1,0 +1,39 @@
+﻿Версия 7.0.1 — изменения относительно 7.0.0 (рабочее дерево, не закоммичено).
+
+M	kernel/connected_body.py
+M	src/AssemblyInfo.cs
+M	src/BodyLoadEnvelope.cs
+M	src/CADKernel.cs
+M	src/CADStudioForm.cs
+M	src/GearCalculator.cs
+M	src/MainForm.cs
+M	src/PrintExport.cs
+M	src/ProceduralBodyModel.cs
+M	src/ReferenceRobotDesign.cs
+M	src/ReleaseSupport.cs
+M	src/RobotCad.cs
+M	src/RobotDesignerForm.cs
+A	src/RobotDump701.cs
+M	src/RobotInspect700.cs
+M	src/RobotJointControllers.cs
+M	src/RobotModel.cs
+M	src/RobotPoseHistory672.cs
+M	src/RobotReducerKit.cs
+M	src/RobotSolver.cs
+M	src/RobotWebViewport.cs
+M	src/RobotWorkspaceUX.cs
+M	src/Ui700Tests.cs
+A	src/Ui701Tests.cs
+M	src/UiTextCatalog.cs
+M	src/WorkspaceShell.cs
+M	web/scene.js
+
+Данные примера:
+A	examples/Robot1_470mm.robot.json (+ .gz) — новый РОБОТ1 (в 01_Готовая_программа\examples и 02_Исходный_код\examples). Старый Robot1_800mm.robot.json не тронут: его по-прежнему открывают старые версии.
+
+Документация:
+A	docs/updates/7.0.1.md
+A	docs/updates/files/7.0.1.txt
+A	docs/updates/patches/7.0.1.patch
+M	docs/updates/index.json
+M	ДЕРЕВО_ОБНОВЛЕНИЙ.md

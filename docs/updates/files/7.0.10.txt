@@ -1,0 +1,28 @@
+﻿Версия 7.0.10 — изменения относительно 7.0.9 (рабочее дерево, не закоммичено).
+
+A	docs/updates/7.0.10.md
+M	docs/updates/index.json
+M	src/AssemblyInfo.cs
+M	src/CADStudioForm.cs
+M	src/ExtendedModel.cs
+A	src/Fasteners7010.cs
+M	src/GearCalculator.cs
+M	src/MainForm.cs
+M	src/MicroCycloid.cs
+M	src/PrintExport.cs
+M	src/ReferenceRobotDesign.cs
+M	src/ReleaseSupport.cs
+M	src/RobotDesignerForm.cs
+M	src/RobotHousingBolts707.cs
+M	src/RobotJointControllers.cs
+M	src/RobotModel.cs
+M	src/RobotPoseHistory672.cs
+A	src/Ui7010Tests.cs
+M	src/Ui707Tests.cs
+M	src/Ui708Tests.cs
+M	src/Ui709Tests.cs
+M	src/UiTextCatalog.cs
+M	src/WorkspaceShell.cs
+M	ДЕРЕВО_ОБНОВЛЕНИЙ.md
+A	docs/updates/patches/7.0.10.patch
+A	docs/updates/files/7.0.10.txt

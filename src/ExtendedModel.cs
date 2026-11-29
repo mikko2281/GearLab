@@ -6,7 +6,7 @@ namespace GearLab {
 
   public static string[] PresetNames={"Пользовательские размеры","NEMA 17 · компактный 60 мм","NEMA 17 · базовый 80 мм","NEMA 17 · большой 120 мм","NEMA 23 · базовый 120 мм","Micro 20:1 · NEMA 17 · 42 мм"};
 
-  public static void ResetCadSettings(Parameters p){var defaults=new Parameters();if(p.CycloidLayout==1)MicroPreset.Configure(defaults);foreach(var property in typeof(Parameters).GetProperties())if(property.Name.StartsWith("Model")||property.Name.StartsWith("Micro"))property.SetValue(p,property.GetValue(defaults,null),null);if(p.CycloidLayout==0&&p.MotorHole>=4.5)p.ModelCover=6;p.RingBridge=0;}
+  public static void ResetCadSettings(Parameters p){var defaults=new Parameters();if(p.CycloidLayout==1){if(p.Kind==3)MicroPlanetPreset.Configure(defaults);else MicroPreset.Configure(defaults);}foreach(var property in typeof(Parameters).GetProperties())if(property.Name.StartsWith("Model")||property.Name.StartsWith("Micro"))property.SetValue(p,property.GetValue(defaults,null),null);if(p.CycloidLayout==0&&p.MotorHole>=4.5)p.ModelCover=6;p.RingBridge=0;}
 
   public static void SetPreset(Parameters p,int preset){
 
@@ -40,13 +40,13 @@ namespace GearLab {
 
   public static double[] BearingAngles(Parameters p,double inner,double outer){double pitch=(p.Bore+p.BearingInner)/2,q=p.BallDiameter/pitch,cage=.5*((1-q)*inner+(1+q)*outer),spin=cage-pitch/(2*p.BallDiameter)*(1-q*q)*(inner-outer);return new[]{cage,spin};}
 
-  public static Result Calculate(Parameters input){if(input!=null){var invalid=new Result{P=Clone(input)};foreach(var field in typeof(Parameters).GetProperties().Where(f=>f.PropertyType==typeof(double)))if(!Finite((double)field.GetValue(input,null)))invalid.Error("Некорректное число в параметре "+field.Name+".",field.Name);if(!invalid.Valid)return invalid;}if(input!=null&&input.Kind>=5)return TransmissionMath.Calculate(input);if(input!=null&&input.Kind==4)return WaveFastModel.Calculate(input);
+  public static Result Calculate(Parameters input){if(input!=null){var invalid=new Result{P=Clone(input)};foreach(var field in typeof(Parameters).GetProperties().Where(f=>f.PropertyType==typeof(double)))if(!Finite((double)field.GetValue(input,null)))invalid.Error("Некорректное число в параметре "+field.Name+".",field.Name);if(!invalid.Valid)return invalid;}if(input!=null&&input.Kind>=5)return TransmissionMath.Calculate(input);if(MultiCycloid.Is(input))return MultiCycloid.Calculate(input);if(input!=null&&input.Kind==4){var waveInput=input;if(MicroPtkPreset.Is(input)){waveInput=Clone(input);waveInput.Overall=0;}var wave=WaveFastModel.Calculate(waveInput);if(MicroPtkPreset.Is(wave.P)){wave.P.Overall=input.Overall;MicroPtkPreset.Decorate(wave);}return wave;}
 
    var r=CalculateCore(input);if(input==null)return r;var p=r.P;
 
    if(!r.Valid)return r;
 
-   if(p.CycloidLayout<0||p.CycloidLayout>1||p.CycloidLayout==1&&(p.Kind!=0||!p.RingOutput||p.Discs!=2))r.Error("Micro: циклоидальный редуктор, два диска и выход наружного кольца.","CycloidLayout","Discs");
+   if(p.CycloidLayout<0||p.CycloidLayout>1||p.CycloidLayout==1&&p.Kind!=3&&(p.Kind!=0||!p.RingOutput||p.Discs!=2))r.Error("Micro: циклоидальный (два диска, выход наружного кольца) или планетарный редуктор.","CycloidLayout","Discs");
 
    if(p.MotorPreset<0||p.MotorPreset>=PresetNames.Length){r.Error("Неизвестный набор размеров.");return r;}
 
@@ -74,7 +74,7 @@ namespace GearLab {
 
     if(p.Kind==0&&p.Shaft+2*p.Eccentric>=p.BearingInner)r.Error("Вал и эксцентриситет не помещаются в выбранной шейке подшипника. Увеличьте внутренний Ø либо уменьшите вал/e.","BearingInner","Shaft","Eccentric");
 
-    if(p.Kind!=0&&Math.Abs(p.BearingInner-p.Shaft)>.001)r.Error("В демонстрационной входной опоре внутренний Ø подшипника должен совпадать с валом.","BearingInner","Shaft");
+    if(p.Kind!=0&&!MicroPlanetPreset.Is(p)&&Math.Abs(p.BearingInner-p.Shaft)>.001)r.Error("В демонстрационной входной опоре внутренний Ø подшипника должен совпадать с валом.","BearingInner","Shaft");
 
    }
 
@@ -100,7 +100,7 @@ namespace GearLab {
 
    if(p.Overall>0&&Math.Max(r.Width,r.Height)>p.Overall+.025)r.Error("Узел не помещается: "+F(r.Width)+" × "+F(r.Height)+" мм при ограничении "+F(p.Overall)+" мм. Измените габарит, отношение или детали.","Overall");
 
-   if((p.Kind==0&&p.CycloidLayout==0||p.Kind==3)&&p.MotorMount>0&&Math.Sqrt(2)*(p.MotorMount+p.MotorHole)+2*p.Wall>r.Width+.025)r.Error("Монтажные отверстия мотора не помещаются внутри круглого корпуса с заданной стенкой.","Overall","MotorMount","MotorHole");
+   if((p.Kind==0&&p.CycloidLayout==0||p.Kind==3&&p.CycloidLayout==0)&&p.MotorMount>0&&Math.Sqrt(2)*(p.MotorMount+p.MotorHole)+2*p.Wall>r.Width+.025)r.Error("Монтажные отверстия мотора не помещаются внутри круглого корпуса с заданной стенкой.","Overall","MotorMount","MotorHole");
 
    r.Metric("Общий габарит в плоскости",F(r.Width)+" × "+F(r.Height)+" мм");r.Metric("Максимум по заданию",p.Overall>0?F(p.Overall)+" мм":"Не ограничен");r.Metric("Осевая толщина пакета, оценка",F(r.Depth)+" мм");r.Metric("Пакет + длина мотора, оценка",F(r.Depth+p.MotorLength)+" мм");r.Metric("Выход при заданной скорости",F(p.InputRpm/r.Actual)+" об/мин");
 
@@ -112,7 +112,7 @@ namespace GearLab {
 
    if(p.MotorPreset>0)r.Notes.Add("Набор "+PresetNames[p.MotorPreset]+": геометрическая стартовая компоновка. Габарит, ролики, материал и допустимый момент не следуют из типоразмера NEMA; моторный торец сверить с паспортом.");
 
-   if(p.Kind==0&&p.CycloidLayout==1){r.Depth=MicroPreset.BodyHeight(p);r.Metric("Micro: номинальный пакет без адаптера и мотора",F(r.Depth)+" мм");r.Metric("Micro: входная шейка / моторный вал",F(p.MicroJournal)+" / "+F(p.Shaft)+" мм");r.Items[6].Size="d="+F(p.BearingInner)+", D="+F(p.Bore)+", B="+F(p.BearingWidth)+" мм";r.Items[7].Size=F(p.MicroJournal)+" × "+F(p.ModelInputBearingD)+" × "+F(p.ModelInputBearingB)+" мм";r.Items[8].Size=F(p.ModelCaseInner)+" × "+F(p.ModelCaseOuter)+" × "+F(p.ModelCaseBearingB)+" мм";r.Notes.Add("Micro — собственная параметрическая компоновка по открытому референсу "+MicroPreset.Source+". Публичные опоры и отношение приняты как ориентир; внутренние размеры назначены, характеристики оригинала не переносятся.");}
+   if(MicroPlanetPreset.Is(p)){r.Depth=MicroPreset.BodyHeight(p);r.Metric("Micro: номинальный пакет без адаптера и мотора",F(r.Depth)+" мм");r.Notes.Add("Micro планетарный — собственная параметрическая компоновка по открытому описанию и BOM "+MicroPlanetPreset.Source+" (42×42×26 мм, опоры 30×37×4 и 7×13×4, 6 стяжек M3 с гайками, 3 ролика M3×5×10). Файлы оригинала не использовались.");}if(p.Kind==0&&p.CycloidLayout==1){r.Depth=MicroPreset.BodyHeight(p);r.Metric("Micro: номинальный пакет без адаптера и мотора",F(r.Depth)+" мм");r.Metric("Micro: входная шейка / моторный вал",F(p.MicroJournal)+" / "+F(p.Shaft)+" мм");r.Items[6].Size="d="+F(p.BearingInner)+", D="+F(p.Bore)+", B="+F(p.BearingWidth)+" мм";r.Items[7].Size=F(p.MicroJournal)+" × "+F(p.ModelInputBearingD)+" × "+F(p.ModelInputBearingB)+" мм";r.Items[8].Size=F(p.ModelCaseInner)+" × "+F(p.ModelCaseOuter)+" × "+F(p.ModelCaseBearingB)+" мм";r.Notes.Add("Micro — собственная параметрическая компоновка по открытому референсу "+MicroPreset.Source+". Публичные опоры и отношение приняты как ориентир; внутренние размеры назначены, характеристики оригинала не переносятся.");}
 
    TransmissionLoads.Append(r);return r;
 
@@ -120,7 +120,7 @@ namespace GearLab {
 
   public static double[] Bounds(Result r){
 
-   var p=r.P;if(p.Kind>=5){var b=TransmissionGeometry.Estimate(r);return new[]{b[0],b[1],b[2],b[3]};}if(p.Kind==4){double radius=WaveFastModel.Radius(p);return new[]{-radius,radius,-radius,radius};}if(p.Kind==0&&p.CycloidLayout==1){double size=p.Radius+p.Roller/2+p.Wall;return new[]{-size,size,-size,size};}double motor=p.MotorFrame/2,bearing=p.BearingSimulation?p.Bore/2:0,w=p.Wall,left,right,half;
+   var p=r.P;if(p.Kind>=5){var b=TransmissionGeometry.Estimate(r);return new[]{b[0],b[1],b[2],b[3]};}if(MicroPtkPreset.Is(p)){double square=MicroPtkPreset.Size(p)/2;return new[]{-square,square,-square,square};}if(p.Kind==4){double radius=WaveFastModel.Radius(p);return new[]{-radius,radius,-radius,radius};}if((p.Kind==0||p.Kind==3)&&p.CycloidLayout==1){double size=Math.Max(p.Radius+p.Roller/2+p.Wall,p.Overall/2);return new[]{-size,size,-size,size};}double motor=p.MotorFrame/2,bearing=p.BearingSimulation?p.Bore/2:0,w=p.Wall,left,right,half;
 
    if(p.Kind==0){double radius=Math.Max(p.Radius+p.Roller/2,Math.Max(motor,bearing));return new[]{-radius-w,radius+w,-radius-w,radius+w};}
 
@@ -130,7 +130,7 @@ namespace GearLab {
 
   }
 
-  public static bool FitOverall(Parameters p){if(p.Kind>=5)return TransmissionSizing.Fit(p);if(p.Kind==4)return WaveFastModel.Fit(p);
+  public static bool FitOverall(Parameters p){if(MultiCycloid.Is(p))return true;/* 7.0.20: ступени подбираются внутри расчёта */if(MicroSize.Is(p)&&!MicroSize.Inside){if(p.Overall<=0)p.Overall=MicroSize.Base;return MicroSize.Fit(p,FitOverall);}/* 7.0.21: Micro любого размера от 42 мм */if(MicroPtkPreset.Is(p))return MicroPtkPreset.Fit(p);if(MicroPlanetPreset.Is(p))return MicroPlanetPreset.Fit(p);if(p.Kind>=5)return TransmissionSizing.Fit(p);if(p.Kind==4)return WaveFastModel.Fit(p);
 
    if(p.Overall<=0)return p.Kind==0?AutoSize(p):true;
 
@@ -140,7 +140,7 @@ namespace GearLab {
 
     if(!Integer(c.Ratio)||c.Ratio<(c.RingOutput?3:2)||c.Ratio>120)return false;
 
-    c.Radius=Math.Floor((c.Overall-c.Roller-2*c.Wall)/2*100)/100;if(c.Radius<5||c.Radius>1000)return false;
+    c.Radius=Math.Floor((c.Overall-c.Roller-2*c.Wall)/2*100)/100;if(c.CycloidLayout==1){double seat=(c.ModelCaseOuter>0?c.ModelCaseOuter:37)/2;c.Radius=Math.Min(c.Radius,Math.Floor((seat-c.Roller/2-.35)*100)/100);}/* 7.0.21: зацепы кольца внутри гнезда крупной опоры; лишнее — в стенку квадрата */if(c.Radius<5||c.Radius>1000)return false;
 
     double room=((c.BearingSimulation?c.BearingInner:c.Bore)-(c.CycloidLayout==1?c.MicroJournal:c.Shaft))/2-.1;
 
@@ -150,9 +150,9 @@ namespace GearLab {
 
      c.Eccentric=Math.Max(.01,Math.Floor(start*Math.Pow(.88,k)*100)/100);double hd=c.OutputPin+2*c.Eccentric+2*c.Clearance;
 
-     double lo=Math.Max(c.Bore/2+hd/2+c.Web,(hd+c.Web)/(2*Math.Sin(Math.PI/c.OutputPins))),hi=Math.Min(500,c.Radius-c.Eccentric-c.Roller/2-c.Clearance-hd/2-c.Web);
+     double lo=Math.Max(c.Bore/2+hd/2+c.Web,(hd+c.Web)/(2*Math.Sin(Math.PI/c.OutputPins))),hi=Math.Min(500,c.Radius-c.Eccentric-c.Roller/2-c.Clearance-hd/2-c.Web);if(c.CycloidLayout==1)hi=Math.Min(hi,MicroPreset.TieBoltMaxRadius(c));/* 7.0.21: пальцы в ступице крупной опоры */
 
-     if(lo>hi)continue;c.OutputRadius=Math.Round((lo+hi)/2,2);var test=Calculate(c);if(test.Valid){p.Radius=c.Radius;p.Eccentric=c.Eccentric;p.OutputRadius=c.OutputRadius;return true;}
+     if(lo>hi)continue;c.OutputRadius=Math.Round((lo+hi)/2,2);if(!MicroPreset.FitTieBolt(c))return false;var test=Calculate(c);if(test.Valid){p.Radius=c.Radius;p.Eccentric=c.Eccentric;p.OutputRadius=c.OutputRadius;return true;}
 
     }return false;
 

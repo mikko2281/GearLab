@@ -324,7 +324,12 @@ def generate(spec,folder,k):
   shape=next(x['Shape'] for x in parts if x['Id']==p['PartId']);ok=all(bore_present(shape,point,p['Normal'],p['BoltDiameter']/2) for point in p['BoltPoints']);p['BoresVerified']=ok
   issue('bolt_pattern','pass' if ok else 'error','Реальные отверстия фланца '+p['Id']+': '+str(len(p['BoltPoints']))+' × Ø'+str(p['BoltDiameter'])+' мм.',p['PartId'],p['Origin'])
  joint_distance=BRepExtrema_DistShapeShape(next(p['Shape'] for p in parts if p['Id']==next(m['PartId'] for m in mates if m['Id']=='link_input')),next(p['Shape'] for p in parts if p['Id']=='output_flange'));joint_distance.Perform();distance=joint_distance.Value();issue('root_contact','pass' if distance<1e-5 else 'error','Контакт несущего фланца с выходным: '+str(round(distance,6))+' мм.', 'frame_0',[0,0,root_z])
- issue('drive_selection','pending','Фланцы соединены геометрически. Внутреннюю передачу и её выходной носитель нужно согласовать с выбранным редуктором; передаточное число само по себе не задаёт механизм.')
+ reducer_spec=spec.get('Reducer') or {}
+ if reducer_spec.get('Selected'):
+  # 7.0.1: в суставе стоит рассчитанный редуктор; корпус построен вокруг его полного габарита (без опорного мотора), выходной торец редуктора лежит в плоскости z=0 выходного фланца.
+  issue('drive_selection','pass','Редуктор выбран: '+str(reducer_spec.get('Name') or 'передача')+', i='+str(round(float(reducer_spec.get('Ratio',0)),2))+'. Корпус построен вокруг его габарита Ø'+str(round(float(reducer_spec.get('Diameter',0)),1))+' × '+str(round(float(reducer_spec.get('Length',0)),1))+' мм; выходной торец примыкает к фланцу звена. Болтовой стык выходного носителя с фланцем проверяется по чертежу.')
+ else:
+  issue('drive_selection','pending','Фланцы соединены геометрически. Внутреннюю передачу и её выходной носитель нужно согласовать с выбранным редуктором; передаточное число само по себе не задаёт механизм.')
  issue('cable_routing','pending','Внутренние проходы в каркасе сохранены. Гибкая проводка через шарниры, разъёмы и допустимый перекрут требуют отдельной трассировки; условные наружные стержни не показываются как готовые кабели.')
  issue('strength','pending','Прочность стыков, вставок, валов и печатного материала требует расчёта по реальным данным.')
  bodies=[];meta=[]

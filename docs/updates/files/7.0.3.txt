@@ -1,0 +1,28 @@
+﻿Версия 7.0.3 — изменения относительно 7.0.2 (рабочее дерево, не закоммичено).
+
+M	src/AssemblyInfo.cs
+M	src/CADStudioForm.cs
+M	src/GearCalculator.cs
+M	src/MainForm.cs
+M	src/PrintExport.cs
+M	src/ReferenceRobotDesign.cs
+M	src/ReleaseSupport.cs
+M	src/RobotCad.cs
+M	src/RobotDesignerForm.cs
+M	src/RobotDump701.cs
+M	src/RobotJointControllers.cs
+M	src/RobotModel.cs
+M	src/RobotPoseHistory672.cs
+M	src/RobotReducerKit.cs
+M	src/RobotWorkspaceUX.cs
+M	src/Ui701Tests.cs
+M	src/UiTextCatalog.cs
+M	src/WorkspaceShell.cs
+A	src/RobotCompactDrive703.cs
+A	src/Ui703Tests.cs
+A	examples/Robot1_260mm.robot.json
+A	docs/updates/7.0.3.md
+A	docs/updates/patches/7.0.3.patch
+A	docs/updates/files/7.0.3.txt
+M	docs/updates/index.json
+M	ДЕРЕВО_ОБНОВЛЕНИЙ.md

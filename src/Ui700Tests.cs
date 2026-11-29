@@ -7,7 +7,7 @@ namespace GearLab {
   static double Time(int count,Action a){a();var samples=new List<double>();for(int i=0;i<count;i++){var w=Stopwatch.StartNew();a();samples.Add(w.Elapsed.TotalMilliseconds);}samples.Sort();return samples[samples.Count/2];}
   public static int Run(string folder){Directory.CreateDirectory(folder);progress=Path.Combine(folder,"ui700-progress.txt");var old=AppSettings.Current;var messages=new List<string>();var oldSink=UiMessage.TestSink;var perf=new Dictionary<string,object>();
    try{AppSettings.Current=new AppSettings{AutoSave=false};UiMessage.TestSink=m=>messages.Add(m);
-    Check(ReleaseSupport.Version=="7.0.0","version is 7.0.0");
+    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
     var doc=RobotDocument.DefaultReference();var build=RobotCad.Build(doc);int partsCount=build.Entries.Values.Count(e=>!e.Guide);
     // Отправка поз: первый раз все детали, повтор — ничего, движение последнего шарнира — только его детали и потомки.
     var sent=new Dictionary<string,double[]>();var first=RobotDesignerForm.PoseDelta(build,0,false,sent);Check(first.Count==partsCount,"first pose message carries every part ("+partsCount+")");
