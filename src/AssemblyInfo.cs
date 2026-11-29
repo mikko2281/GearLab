@@ -6,9 +6,9 @@
 
 [assembly:AssemblyProduct("Gear Lab")]
 
-[assembly:AssemblyVersion("7.0.22.0")]
+[assembly:AssemblyVersion("7.0.23.0")]
 
-[assembly:AssemblyFileVersion("7.0.22.0")]
+[assembly:AssemblyFileVersion("7.0.23.0")]
 
 [assembly:ComVisible(false)]
 

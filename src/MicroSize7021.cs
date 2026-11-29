@@ -2,7 +2,7 @@ using System;using System.Linq;using System.Collections.Generic;
 
 namespace GearLab {
 
- // 7.0.21: Micro-компоновки (циклоида, планетарный, ПТК) можно увеличивать: «Габарит рабочего узла» — сторона квадратного корпуса
+ // 7.0.21 (7.0.23: опора больше не подбирается сама — см. BearingCatalog): Micro-компоновки (циклоида, планетарный, ПТК) можно увеличивать: «Габарит рабочего узла» — сторона квадратного корпуса
  // (не меньше 42 мм — фланец NEMA 17). Крупная опора корпуса/выхода выбирается из тонкостенного ряда 67xx под размер квадрата:
  // берётся самая крупная, при которой расчёт и 3D-сборка проходят проверки. При 42 мм — прежняя 6706 (30×37×4).
  public static class MicroSize {
@@ -17,10 +17,9 @@ namespace GearLab {
   [ThreadStatic] static bool inside;
   public static bool Inside{get{return inside;}}
   // Подбор опоры и рабочих размеров под квадрат. fitOne — прежний автоподбор этой компоновки.
+  // 7.0.23: подшипники при изменении размера НЕ меняются — только кнопкой «Подшипники…» (каталог ГОСТ/ISO) или вручную.
   public static bool Fit(Parameters p,Func<Parameters,bool> fitOne){if(inside)return fitOne(p);double size=Size(p);inside=true;try{
-    foreach(var b in Candidates(size)){var q=Engine.Clone(p);q.Overall=size;SetBearing(q,b);if(q.Kind==3){q.Radius=(size-q.Roller-2*q.Wall)/2;}
-     if(!fitOne(q))continue;var r=Engine.Calculate(q);if(!r.Valid)continue;var m=CadBuilder.Build(r,false);if(!m.Valid)continue;
-     foreach(var prop in typeof(Parameters).GetProperties().Where(x=>x.CanWrite))prop.SetValue(p,prop.GetValue(q,null),null);return true;}
-    return false;}finally{inside=false;}}
+    var q=Engine.Clone(p);q.Overall=size;if(q.Kind==3)q.Radius=(size-q.Roller-2*q.Wall)/2;if(!fitOne(q))return false;var r=Engine.Calculate(q);if(!r.Valid)return false;var m=CadBuilder.Build(r,false);if(!m.Valid)return false;
+    foreach(var prop in typeof(Parameters).GetProperties().Where(x=>x.CanWrite))prop.SetValue(p,prop.GetValue(q,null),null);return true;}finally{inside=false;}}
  }
 }

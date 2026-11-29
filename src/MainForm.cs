@@ -53,7 +53,7 @@ namespace GearLab {
 
   readonly string[] kinds=TransmissionCatalog.Names;
 
-  ComboBox cycloidStages;Label cycloidStagesLabel;Button resizeButton;
+  ComboBox cycloidStages;Label cycloidStagesLabel;Button resizeButton,bearingsButton;
   ComboBox kind,scheme,cycleLayout,preset,view,bearingPreset,stageMode,stageView,exportScope;CheckBox modelSettings,hideHousing;Label stageLabel;readonly IUserDialogs dialogs;string savedState,currentFile;bool closingApproved;Label schemeLabel,cycleLayoutLabel,title,banner,footer;CheckBox auto,dual,bearings,motor,integratedRing;Canvas canvas;DataGridView metrics,bom;TextBox notes;
 
   Button calculate,autoButton,run,fit,csv,dxf,step,print,reset3d;ToolStripMenuItem stepMenu;ToolStripMenuItem svgMenu,dxfMenu,saveMenu,saveAsMenu,openMenu,resetMenu,csvMenu,helpMenu,aboutMenu;TabControl tabs;readonly Dictionary<int,Button> ratioButtons=new Dictionary<int,Button>();Timer animation;ToolTip tips=new ToolTip();
@@ -65,7 +65,7 @@ namespace GearLab {
 
   public MainForm(IUserDialogs userDialogs){dialogs=userDialogs;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
 
-   Text="Gear Lab 7.0.22 · Калькулятор редукторов";Font=new Font("Segoe UI",9);Size=new Size(1460,980);MinimumSize=new Size(980,650);ScreenFit.Apply(this);AutoScaleDimensions=new SizeF(96,96);StartPosition=FormStartPosition.CenterScreen;AutoScaleMode=AutoScaleMode.Dpi;BackColor=Color.White;
+   Text="Gear Lab 7.0.23 · Калькулятор редукторов";Font=new Font("Segoe UI",9);Size=new Size(1460,980);MinimumSize=new Size(980,650);ScreenFit.Apply(this);AutoScaleDimensions=new SizeF(96,96);StartPosition=FormStartPosition.CenterScreen;AutoScaleMode=AutoScaleMode.Dpi;BackColor=Color.White;
 
    var menu=new MenuStrip{BackColor=Color.FromArgb(239,244,249)};var project=new ToolStripMenuItem("Проект");saveMenu=new ToolStripMenuItem("Сохранить…",null,(a,b)=>SaveProject()){ShortcutKeys=Keys.Control|Keys.S};saveAsMenu=new ToolStripMenuItem("Сохранить как…",null,(a,b)=>SaveProject(true)){ShortcutKeys=Keys.Control|Keys.Shift|Keys.S};openMenu=new ToolStripMenuItem("Открыть…",null,(a,b)=>OpenProject()){ShortcutKeys=Keys.Control|Keys.O};resetMenu=new ToolStripMenuItem("Сбросить текущий тип",null,(a,b)=>{if(ConfirmChanges())Apply(Engine.Starter(p.Kind),true);});project.DropDownItems.AddRange(new ToolStripItem[]{saveMenu,saveAsMenu,openMenu,resetMenu});
 
@@ -168,7 +168,7 @@ namespace GearLab {
 
    motor=new CheckBox{Text="Крепление мотора",Checked=true,Width=170,Height=30};motor.CheckedChanged+=(s,e)=>{if(canvas!=null){canvas.ShowMotor=motor.Checked;canvas.Invalidate();}};
 
-   hideHousing=new CheckBox{Text="Скрыть корпус в 3D",Width=175,Height=30};hideHousing.CheckedChanged+=(a,b)=>{if(updating)return;canvas.HideHousing=hideHousing.Checked;canvas.Invalidate();};resizeButton=Button("Изменить размеры",150,(a,b)=>ToggleResize());tips.SetLocalizedToolTip(resizeButton,"На чертеже сверху появится круг габарита с ручками: тяните — редуктор перестраивается под новый диаметр.");toolbar.Controls.AddRange(new Control[]{calculate,autoButton,resizeButton,view,stageView,motor,hideHousing,reset3d});right.Controls.Add(toolbar,0,2);AcceptButton=calculate;
+   hideHousing=new CheckBox{Text="Скрыть корпус в 3D",Width=175,Height=30};hideHousing.CheckedChanged+=(a,b)=>{if(updating)return;canvas.HideHousing=hideHousing.Checked;canvas.Invalidate();};resizeButton=Button("Изменить размеры",150,(a,b)=>ToggleResize());tips.SetLocalizedToolTip(resizeButton,"На чертеже сверху появится круг габарита с ручками: тяните — редуктор перестраивается под новый диаметр.");bearingsButton=Button("Подшипники…",120,(a,b)=>OpenBearings(null));tips.SetLocalizedToolTip(bearingsButton,"Где какой подшипник: выбор из каталога ГОСТ/ISO или свой размер; «Подобрать по ГОСТ» — покупные под текущий габарит.");toolbar.Controls.AddRange(new Control[]{calculate,autoButton,resizeButton,bearingsButton,view,stageView,motor,hideHousing,reset3d});right.Controls.Add(toolbar,0,2);AcceptButton=calculate;
 
    tabs=new EditorTabs{Dock=DockStyle.Fill};var drawing=new TabPage("Чертёж");var detail=new TabPage("Детали и размеры");var check=new TabPage("Проверки и допущения");canvas=new Canvas{Dock=DockStyle.Fill};canvas.OverallChanging+=d=>ApplyOverall(d,false);canvas.OverallChanged+=d=>ApplyOverall(d,true);drawing.Controls.Add(canvas);canvas.VisibilityChanged+=()=>{bool old=updating;updating=true;hideHousing.Checked=canvas.HideHousing;updating=old;};
 
@@ -244,7 +244,7 @@ namespace GearLab {
 
   void Recalculate(bool fitWorking=true){
 
-   if(updating)return;p.AutoFit=auto.Checked;bool autoFailed=false;string beforeFit=GeometryKey(p);if(auto.Checked&&fitWorking){if(fitKey!=beforeFit){lastFitFailed=!Engine.FitOverall(p);fitKey=GeometryKey(p);}autoFailed=lastFitFailed;}else if(!auto.Checked)fitKey=null;result=Engine.Calculate(p);if(!fitWorking&&auto.Checked&&result.Valid){fitKey=GeometryKey(p);lastFitFailed=false;}string key=GeometryKey(p);if(key!=modelKey||cachedModel==null){cachedModel=CadBuilder.Build(result);modelKey=key;}result.Model=cachedModel;if(p.Kind>=5&&result.Valid&&cachedModel.Valid&&result.TransmissionMotions.Count==0)TransmissionGeometry.BindCached(result,cachedModel);if(autoFailed)result.Error("Автоподбор не нашёл допустимую геометрию. Увеличьте общий габарит или измените отношение, вал, подшипник и размеры деталей.","Overall");
+   if(updating)return;p.AutoFit=auto.Checked;bool autoFailed=false;string beforeFit=GeometryKey(p);if(auto.Checked&&fitWorking){if(fitKey!=beforeFit){lastFitFailed=!Engine.FitOverall(p);fitKey=GeometryKey(p);}autoFailed=lastFitFailed;}else if(!auto.Checked)fitKey=null;result=Engine.Calculate(p);if(!fitWorking&&auto.Checked&&result.Valid){fitKey=GeometryKey(p);lastFitFailed=false;}string key=GeometryKey(p);if(key!=modelKey||cachedModel==null){cachedModel=CadBuilder.Build(result);modelKey=key;}result.Model=cachedModel;if(p.Kind>=5&&result.Valid&&cachedModel.Valid&&result.TransmissionMotions.Count==0)TransmissionGeometry.BindCached(result,cachedModel);if(autoFailed)result.Error("Автоподбор не нашёл допустимую геометрию. Увеличьте общий габарит или измените отношение, вал, подшипник и размеры деталей."+(MicroSize.Is(p)?" Подшипники при изменении размера не меняются — кнопка «Подшипники…» → «Подобрать по ГОСТ».":""),"Overall");
 
    RefreshFields();dirty=false;canvas.Owner=p;canvas.Result=result;if(!result.Valid){canvas.ShowMotion=false;run.Text="Запустить";}canvas.Invalidate();
 
@@ -281,7 +281,7 @@ namespace GearLab {
 
   bool HasChanges(){return savedState!=null&&(dirty||ReleaseSupport.Serialize(p)!=savedState);}
 
-  void UpdateCaption(){Text="Gear Lab 7.0.22 · "+(string.IsNullOrEmpty(currentFile)?"Новый проект":Path.GetFileName(currentFile))+(HasChanges()?" *":"");}
+  void UpdateCaption(){Text="Gear Lab 7.0.23 · "+(string.IsNullOrEmpty(currentFile)?"Новый проект":Path.GetFileName(currentFile))+(HasChanges()?" *":"");}
 
   bool ConfirmChanges(){if(!HasChanges())return true;var answer=dialogs.Unsaved(this);return answer==DialogResult.No||answer==DialogResult.Yes&&SaveProject();}
 
