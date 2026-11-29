@@ -57,7 +57,7 @@ namespace GearLab {
 
    if(!planet&&p.IntegratedRing&&IntegratedRing.Solid(p)){string why=IntegratedRing.SolidProblem(r);if(why!=null)model.Notes.Add("Сплошные зацепы для этой геометрии невозможны, использованы зацепы на перемычках: "+why);}if(!planet&&p.IntegratedRing&&!IntegratedRing.ClearsBridges(r,72))throw new Exception("Micro: диск задевает связки зацепов. Уменьшите ширину связки или эксцентриситет.");
 
-   Color plastic=Color.FromArgb(221,103,39);var pins=Positions(p.OutputPins,p.OutputRadius,0);var ringPins=Positions(r.Pins,p.Radius,0);var motor=MotorPositions();var square=MicroSquare(2*outer);var basePart=Part("MICRO_FIXED_BASE","Micro: квадратное основание и ступица NEMA 17","fixed",plastic);
+   Color plastic=Color.FromArgb(221,103,39);var pins=Positions(p.OutputPins,p.OutputRadius,0);var ringPins=Positions(r.Pins,p.Radius,0);var motor=MotorPositions();var square=MicroSquare(2*outer);var adapterSquare=MicroSquare(Math.Min(2*outer,MicroSize.Base));/* 7.0.22: крепление к NEMA 17 (адаптер) всегда 42 мм, растёт только блок редуктора */var basePart=Part("MICRO_FIXED_BASE","Micro: квадратное основание и ступица NEMA 17","fixed",plastic);
 
    double motorSeat=t-motorHead;var levels=new[]{-p.MicroAdapterHeight,0.0,Math.Min(nutH,motorSeat),Math.Max(nutH,motorSeat),t,rollerBottom,rearEnd}.Distinct().OrderBy(z=>z).ToArray();
 
@@ -67,7 +67,7 @@ namespace GearLab {
 
     if(plate)holes.AddRange(At(motor,!adapter&&a>=motorSeat-1e-7?motorBolt*1.84+2*Fit:Math.Max(p.MotorHole,motorBolt+2*Fit)));
 
-    basePart.Sections.Add(new CadSection(a,b,adapter||plate?square:C(0,0,hubR),holes));
+    basePart.Sections.Add(new CadSection(a,b,adapter?adapterSquare:plate?square:C(0,0,hubR),holes));
 
    }
 

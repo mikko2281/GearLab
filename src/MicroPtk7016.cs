@@ -47,7 +47,7 @@ namespace GearLab {
    if(WebOuter(p)-WebInner(p)<MinWebRadial-1e-9)return "Micro ПТК: перемычкам сепаратора не хватает места по радиусу ("+Engine.F(WebOuter(p)-WebInner(p))+" < "+Engine.F(MinWebRadial)+" мм). Уменьшите эксцентриситет или увеличьте шарики.";
    if(WebTangential(p)<MinWebTangential-1e-9)return "Micro ПТК: перемычки сепаратора между окнами тоньше "+Engine.F(MinWebTangential)+" мм. Уменьшите шарики или передаточное число.";
    double cam=p.Radius-p.Eccentric-p.BallDiameter;if(cam-p.Eccentric<p.MicroJournal/2+1)return "Micro ПТК: эксцентрик не охватывает шейку Ø"+Engine.F(p.MicroJournal)+".";
-   if(Corner(p)){double c=CornerPitch(p),nut=Fasteners.NutAF(3)/Math.Sqrt(3),m=p.MotorMount/2,dm=Math.Sqrt(2)*(c-m);if(Math.Sqrt(2)*c-1.65-LargeOD(p)/2<.8||dm<nut+Math.Max(p.MotorHole,3.2)/2+.4||c+nut>Size(p)/2-.8)return "Micro ПТК: в квадрате "+Engine.F(Size(p))+" мм угловые винты не помещаются между опорой "+Engine.F(LargeD(p))+"×"+Engine.F(LargeOD(p))+", винтами мотора и краем. Увеличьте габарит.";}
+   if(Corner(p)){double c=CornerPitch(p),nut=Fasteners.NutAF(3)/Math.Sqrt(3),m=p.MotorMount/2,dm=Math.Sqrt(2)*(c-m);if(Math.Sqrt(2)*c-1.65-LargeOD(p)/2<.8||dm<nut+Math.Max(p.MotorHole,3.2)/2+.4||c+nut>Size(p)/2-.8||c-nut<Base/2+.4)return "Micro ПТК: в квадрате "+Engine.F(Size(p))+" мм угловые винты с гайками не помещаются между опорой "+Engine.F(LargeD(p))+"×"+Engine.F(LargeOD(p))+", винтами мотора, адаптером NEMA 17 (42 мм) и краем. Увеличьте габарит.";}
    if(p.ModelInputBearingD<=p.MicroJournal||p.MicroJournal<=p.Shaft+2*p.Web)return "Micro ПТК: проверьте шейку входа Ø"+Engine.F(p.MicroJournal)+" и опору "+Engine.F(p.MicroJournal)+"×"+Engine.F(p.ModelInputBearingD)+".";
    return null;}
 
@@ -64,7 +64,7 @@ namespace GearLab {
    h.Base=Math.Max(p.ModelCover,b+1);h.Work=h.Base+p.Thickness;h.Disc=h.Work+g;h.Shoulder=h.Disc+2;h.Bearing=h.Shoulder+.5;
    double seatMin=h.Bearing+p.ModelCaseBearingB;h.Corner=Corner(p);
    if(!h.Corner){int length=ScrewLengths.FirstOrDefault(l=>l>=seatMin+a+3);if(length==0)length=(int)Math.Ceiling(seatMin+a+3);h.ScrewLength=length;h.Seat=Math.Max(seatMin,length-a-4.5);h.Top=h.Seat+head;}
-   else{/* угловой винт насквозь до гайки в низу основания */int length=ScrewLengths.FirstOrDefault(l=>l>=seatMin+a);if(length==0)length=(int)Math.Ceiling(seatMin+a);h.ScrewLength=length;h.Seat=length-a;h.Top=h.Seat+head;
+   else{/* угловой винт насквозь до гайки в низу плиты основания (снаружи адаптера 42 мм) */int length=ScrewLengths.FirstOrDefault(l=>l>=seatMin);if(length==0)length=(int)Math.Ceiling(seatMin);h.ScrewLength=length;h.Seat=length;h.Top=h.Seat+head;
     h.MotorSeat=Math.Max(.5,h.Base-head);int ml=ScrewLengths.FirstOrDefault(l=>l>=h.MotorSeat+a+3);if(ml==0)ml=(int)Math.Ceiling(h.MotorSeat+a+3);h.MotorLength=ml;}
    double shaftEnd=p.MotorFrame>0?-a+MotorStepModel.NemaShaftLength:0;h.HubTop=Math.Max(h.Top+1,shaftEnd+.5);return h;}
 
@@ -78,16 +78,16 @@ namespace GearLab {
   void MicroPtk(){
    string why=MicroPtkPreset.Problems(p);if(why!=null)throw new Exception(why);
    var h=MicroPtkPreset.Heights(p);double g=p.ModelGap,a=p.MicroAdapterHeight,tb=h.Base,T=p.Thickness,e=p.Eccentric,D=p.BallDiameter,J=p.MicroJournal/2,smallR=p.ModelInputBearingD/2,smallB=p.ModelInputBearingB,largeR=MicroPtkPreset.LargeD(p)/2,largeOR=MicroPtkPreset.LargeOD(p)/2,largeB=p.ModelCaseBearingB,ledge=MicroPtkPreset.Ledge(p),lipHole=largeOR-1,raceLip=smallR-1.3,cam=p.Radius-e-D,disc=ledge-.4,shoulder=largeR+.8;
-   Color plastic=Color.FromArgb(221,103,39),ringColor=Color.FromArgb(105,135,158),outColor=Color.FromArgb(234,139,42),camColor=Color.FromArgb(47,139,199);var square=MicroSquare(MicroPtkPreset.Size(p));var motor=MotorPositions();int motorBolt=3;double motorHole=Math.Max(p.MotorHole,motorBolt+2*Fit),head=Fasteners.HeadDiameter(motorBolt)+2*Fit;
+   Color plastic=Color.FromArgb(221,103,39),ringColor=Color.FromArgb(105,135,158),outColor=Color.FromArgb(234,139,42),camColor=Color.FromArgb(47,139,199);var square=MicroSquare(MicroPtkPreset.Size(p));var adapterSquare=MicroSquare(Math.Min(MicroPtkPreset.Size(p),MicroPtkPreset.Base));/* 7.0.22: адаптер NEMA 17 остаётся 42 мм */var motor=MotorPositions();int motorBolt=3;double motorHole=Math.Max(p.MotorHole,motorBolt+2*Fit),head=Fasteners.HeadDiameter(motorBolt)+2*Fit;
    // 7.0.21: при большой опоре — угловые винты корпуса; мотор крепится к основанию короткими винтами с головками в основании.
    bool corner=h.Corner;double cp=MicroPtkPreset.CornerPitch(p),nutAF=Fasteners.NutAF(3),nutH=Fasteners.NutHeight(3);var corners=new List<PointF>();if(corner)for(int i=-1;i<=1;i+=2)for(int j=-1;j<=1;j+=2)corners.Add(new PointF((float)(i*cp),(float)(j*cp)));
    Func<IEnumerable<CadLoop>,double,List<CadLoop>> withMotor=(list,d)=>{var l=list.ToList();if(corner)l.AddRange(At(corners,d));else l.AddRange(At(motor,d));return l;};
 
    var basePart=Part("MICRO_PTK_BASE","Micro ПТК: квадратное основание NEMA 17 с гнездом задней опоры","fixed",plastic);
-   if(!corner){if(a>0)basePart.Sections.Add(new CadSection(-a,0,square,withMotor(new[]{C(0,0,Math.Max(p.MotorPilot/2+g,smallR+.5))},motorHole)));
+   if(!corner){if(a>0)basePart.Sections.Add(new CadSection(-a,0,adapterSquare,withMotor(new[]{C(0,0,Math.Max(p.MotorPilot/2+g,smallR+.5))},motorHole)));
     basePart.Sections.Add(new CadSection(0,smallB,square,withMotor(new[]{C(0,0,smallR)},motorHole)));basePart.Sections.Add(new CadSection(smallB,tb,square,withMotor(new[]{C(0,0,raceLip)},motorHole)));}
-   else{double bottom=a>0?-a:0,nutTop=bottom+nutH;var levels=new[]{bottom,0,nutTop,h.MotorSeat,smallB,tb}.Where(z=>z>=bottom-1e-9&&z<=tb+1e-9).Distinct().OrderBy(z=>z).ToArray();
-    for(int j=0;j<levels.Length-1;j++){double z0=levels[j],z1=levels[j+1];if(z1-z0<1e-7)continue;var holes=new List<CadLoop>{C(0,0,z0<-1e-9?Math.Max(p.MotorPilot/2+g,smallR+.5):z0<smallB-1e-9?smallR:raceLip)};holes.AddRange(At(motor,z0>=h.MotorSeat-1e-9?head:motorHole));foreach(var v in corners)holes.Add(z0<nutTop-1e-9?CadLoop.Polygon(RadialHex(v.X,v.Y,nutAF+2*Fit)):C(v.X,v.Y,(motorBolt+2*Fit)/2));basePart.Sections.Add(new CadSection(z0,z1,square,holes));}}
+   else{double bottom=a>0?-a:0,nutTop=nutH;var levels=new[]{bottom,0,nutTop,h.MotorSeat,smallB,tb}.Where(z=>z>=bottom-1e-9&&z<=tb+1e-9).Distinct().OrderBy(z=>z).ToArray();
+    for(int j=0;j<levels.Length-1;j++){double z0=levels[j],z1=levels[j+1];if(z1-z0<1e-7)continue;var holes=new List<CadLoop>{C(0,0,z0<-1e-9?Math.Max(p.MotorPilot/2+g,smallR+.5):z0<smallB-1e-9?smallR:raceLip)};holes.AddRange(At(motor,z0>=h.MotorSeat-1e-9?head:motorHole));if(z0>=-1e-9)foreach(var v in corners)holes.Add(z0<nutTop-1e-9?CadLoop.Polygon(RadialHex(v.X,v.Y,nutAF+2*Fit)):C(v.X,v.Y,(motorBolt+2*Fit)/2));basePart.Sections.Add(new CadSection(z0,z1,z0<-1e-9?adapterSquare:square,holes));}}
    basePart.Note="Задняя опора 7×13×4 вставляется в гнездо снизу и упирается в буртик; под буртиком проходит адаптер к фланцу мотора.";
 
    var ring=Part("MICRO_PTK_RING","Micro ПТК: неподвижное кольцо с "+r.Z2+" впадинами","housing",ringColor);
@@ -120,11 +120,11 @@ namespace GearLab {
 
    if(!corner)foreach(var v in motor)MicroFastener("MOTOR_SCREW","Micro ПТК: винт M3×"+Engine.F(h.ScrewLength)+" (DIN 912) — стягивает крышку, кольцо и основание с мотором",v.X,v.Y,h.Seat,h.ScrewLength,motorBolt);
    else{foreach(var v in motor)MicroFastener("MOTOR_SCREW","Micro ПТК: винт мотора M3×"+Engine.F(h.MotorLength)+" (DIN 912) — основание к мотору",v.X,v.Y,h.MotorSeat,h.MotorLength,motorBolt);
-    double bottom=a>0?-a:0;foreach(var v in corners){MicroFastener("HOUSING_BOLT","Micro ПТК: угловой винт M3×"+Engine.F(h.ScrewLength)+" (DIN 912) — стягивает крышку, кольцо и основание",v.X,v.Y,h.Seat,h.ScrewLength,motorBolt);Extrude("HOUSING_NUT","Гайка M3 (ISO 4032, "+Engine.F(nutAF)+" под ключ)","fastener",steel,CadLoop.Polygon(RadialHex(v.X,v.Y,nutAF)),bottom,nutH,C(v.X,v.Y,1.5));}}
+    foreach(var v in corners){MicroFastener("HOUSING_BOLT","Micro ПТК: угловой винт M3×"+Engine.F(h.ScrewLength)+" (DIN 912) — стягивает крышку, кольцо и основание",v.X,v.Y,h.Seat,h.ScrewLength,motorBolt);Extrude("HOUSING_NUT","Гайка M3 (ISO 4032, "+Engine.F(nutAF)+" под ключ)","fastener",steel,CadLoop.Polygon(RadialHex(v.X,v.Y,nutAF)),0,nutH,C(v.X,v.Y,1.5));}}
 
    foreach(var part in model.Parts.Where(q=>q.Reference))foreach(var s in part.Sections){s.Bottom-=a;s.Top-=a;}
 
-   model.Notes.Add("Micro ПТК — самостоятельная компоновка в квадрате "+Engine.F(MicroPtkPreset.Size(p))+" мм. Порядок сборки: "+(corner?"основание на мотор (4 винта M3×"+Engine.F(h.MotorLength)+", головки в основании) → гайки углов в основание снизу → ":"")+"задняя опора в основание снизу → входной вал → кольцо на основание → шарики во впадины → выход с передней опорой → опора "+Engine.F(2*largeR)+"×"+Engine.F(2*largeOR)+"×"+Engine.F(largeB)+" на ступицу сверху → крышка → "+(corner?"4 угловых винта M3×"+Engine.F(h.ScrewLength)+" в гайки.":"4 винта M3×"+Engine.F(h.ScrewLength)+" в мотор (в резьбе мотора "+Engine.F(h.ScrewLength-a-h.Seat)+" мм)."));
+   model.Notes.Add("Micro ПТК — самостоятельная компоновка в квадрате "+Engine.F(MicroPtkPreset.Size(p))+" мм. Порядок сборки: "+(corner?"основание на мотор (4 винта M3×"+Engine.F(h.MotorLength)+", головки в основании) → гайки углов в гнёзда снизу плиты (снаружи адаптера) → ":"")+"задняя опора в основание снизу → входной вал → кольцо на основание → шарики во впадины → выход с передней опорой → опора "+Engine.F(2*largeR)+"×"+Engine.F(2*largeOR)+"×"+Engine.F(largeB)+" на ступицу сверху → крышка → "+(corner?"4 угловых винта M3×"+Engine.F(h.ScrewLength)+" в гайки.":"4 винта M3×"+Engine.F(h.ScrewLength)+" в мотор (в резьбе мотора "+Engine.F(h.ScrewLength-a-h.Seat)+" мм)."));
    model.Notes.Add("Шарики Ø"+Engine.F(D)+" лежат между эксцентриком и впадинами кольца, по оси — между основанием и диском выхода (зазор "+Engine.F(T-D)+" мм на пару). Нагрузочная способность, износ впадин, люфт и КПД не рассчитаны; профиль и посадки нужно проверить печатью.");
   }
  }
