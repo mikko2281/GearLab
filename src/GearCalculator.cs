@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 using System.IO;
 
@@ -33,7 +33,7 @@ namespace GearLab {
 
   public int Kind {get;set;} public bool RingOutput {get;set;} public double Ratio {get;set;} public double Radius {get;set;}
 
-  public double Roller {get;set;} public double Eccentric {get;set;} public double Clearance {get;set;}
+  public double AutoRoller742 {get;set;} public double Roller {get;set;} public double Eccentric {get;set;} public double Clearance {get;set;}
 
   public double Bore {get;set;} public double Shaft {get;set;} public double Thickness {get;set;}
 
@@ -45,7 +45,7 @@ namespace GearLab {
 
   public double Center {get;set;} public int Planets {get;set;}
 
-  public double Overall {get;set;} public double Wall {get;set;} public int MotorPreset {get;set;}
+  public double Overall {get;set;} public double Wall {get;set;} public double AxialD {get;set;} public double AxialOuter {get;set;} public double AxialWidth {get;set;} public int MotorPreset {get;set;}
 
   public double MotorFrame {get;set;} public double MotorMount {get;set;} public double MotorPilot {get;set;} public double MotorHole {get;set;} public double MotorLength {get;set;}
 
@@ -53,11 +53,11 @@ namespace GearLab {
 
   public bool BearingSimulation {get;set;} public double BearingInner {get;set;} public double BearingWidth {get;set;} public double BallDiameter {get;set;} public int BallCount {get;set;}
 
-  public double InputRpm {get;set;} public int PlanetStages {get;set;} public double StageGap {get;set;} public double IntermediateShaft {get;set;} public double RatioTolerance {get;set;} public bool AutoFit {get;set;} public int FormatVersion {get;set;}
+  public double InputRpm {get;set;} public double SeatAllowance {get;set;} public double AxialForce {get;set;} public double ThrustMu {get;set;} public double PlanetBacklash {get;set;} public bool ModularMotor741 {get;set;} public bool CarrierDriveDemo {get;set;} public int PlanetStages {get;set;} public double StageGap {get;set;} public double IntermediateShaft {get;set;} public double RatioTolerance {get;set;} public bool AutoFit {get;set;} public int FormatVersion {get;set;}
 
-  public int CycloidLayout {get;set;} public int CycloidStages {get;set;} public int RingTeethStyle {get;set;} public double HelixAngle {get;set;} public int PlanetFinalZr {get;set;} public int PlanetLowZs1 {get;set;} public int PlanetLowZr1 {get;set;} public double PlanetLowM1 {get;set;} public int PlanetLowZs2 {get;set;} public int PlanetLowZr2 {get;set;} public double PlanetLowM2 {get;set;} public double MicroFrontExtension {get;set;} public double MicroJournal {get;set;} public double ShaftFlat {get;set;} public double ShaftClearance {get;set;} public double MicroRollerLength {get;set;} public double MicroAdapterHeight {get;set;} public bool IntegratedRing {get;set;} public double RingBridge {get;set;} public int ExportScope {get;set;} public double ModelCover {get;set;} public double ModelFlange {get;set;} public double ModelGap {get;set;} public double ModelBolt {get;set;} public int ModelBoltCount {get;set;} public double ModelShaftExtension {get;set;} public double ModelInputBearingD {get;set;} public double ModelInputBearingB {get;set;} public double ModelCaseInner {get;set;} public double ModelCaseOuter {get;set;} public double ModelCaseBearingB {get;set;} public double ModelRollerAxle {get;set;} public double ModelBeltThickness {get;set;} public double ModelBushWall {get;set;}
+  public int CycloidLayout {get;set;} public int CycloidStages {get;set;} public double MicroCaseBolt {get;set;} public double MicroHeight {get;set;} public int RingTeethStyle {get;set;} public double HelixAngle {get;set;} public int PlanetFinalZr {get;set;} public int PlanetLowZs1 {get;set;} public int PlanetLowZr1 {get;set;} public double PlanetLowM1 {get;set;} public int PlanetLowZs2 {get;set;} public int PlanetLowZr2 {get;set;} public double PlanetLowM2 {get;set;} public double MicroFrontExtension {get;set;} public double MicroJournal {get;set;} public double ShaftFlat {get;set;} public double ShaftClearance {get;set;} public double MicroRollerLength {get;set;} public double MicroAdapterHeight {get;set;} public bool IntegratedRing {get;set;} public double RingBridge {get;set;} public int ExportScope {get;set;} public double ModelCover {get;set;} public double ModelFlange {get;set;} public double ModelGap {get;set;} public double ModelBolt {get;set;} public int ModelBoltCount {get;set;} public double ModelShaftExtension {get;set;} public double ModelInputBearingD {get;set;} public double ModelInputBearingB {get;set;} public double ModelCaseInner {get;set;} public double ModelCaseOuter {get;set;} public double ModelCaseBearingB {get;set;} public double ModelRollerAxle {get;set;} public double ModelBeltThickness {get;set;} public double ModelBushWall {get;set;}
 
-  public Parameters(){CycloidStages=1;ServiceFactor=1.5;WormStarts=1;WormDiameterFactor=10;Friction=.08;PressureAngle=20;ShaftAngle=90;AxisOffset=5;SpiralAngle=25;GloboidDepth=1;RvPins=21;CrankCount=3;PlanetTeeth=18;SecondPlanetTeeth=18;InnerPolePairs=4;OuterPolePairs=20;MagnetThickness=3;AirGap=.5;RackLength=160;RackTravel=60;WaveWall=.8;WaveBearingWall=1.5;InputTorque=.35;Efficiency=.7;LoadTorque=5;MicroFrontExtension=.5;MicroJournal=7;MicroRollerLength=10;MicroAdapterHeight=5;Ratio=20;Radius=35;Roller=4;Eccentric=.9;Clearance=.05;Bore=22;Shaft=5;Thickness=6;Discs=1;OutputPins=6;OutputPin=5;OutputRadius=17;Web=1.5;Segments=2400;Teeth=20;Module=1;Pitch=2;Center=80;Planets=3;Wall=3;OutputShaft=8;DiscGap=1;PlanetPin=4;BearingInner=8;BearingWidth=7;BallDiameter=3.5;BallCount=7;InputRpm=30;StageGap=3;IntermediateShaft=8;RatioTolerance=1;FormatVersion=1;ModelCover=4;ModelFlange=6;ModelGap=.5;ModelBolt=3;ModelBoltCount=6;ModelShaftExtension=8;ModelInputBearingD=16;ModelInputBearingB=5;ModelCaseBearingB=7;ModelRollerAxle=2;ModelBeltThickness=1.3;ModelBushWall=1.5;}
+  public Parameters(){CycloidStages=1;MicroCaseBolt=3;ServiceFactor=1.5;WormStarts=1;WormDiameterFactor=10;Friction=.08;PressureAngle=20;ShaftAngle=90;AxisOffset=5;SpiralAngle=25;GloboidDepth=1;RvPins=21;CrankCount=3;PlanetTeeth=18;SecondPlanetTeeth=18;InnerPolePairs=4;OuterPolePairs=20;MagnetThickness=3;AirGap=.5;RackLength=160;RackTravel=60;WaveWall=.8;WaveBearingWall=1.5;InputTorque=.35;Efficiency=.7;LoadTorque=5;MicroFrontExtension=.5;MicroJournal=7;MicroRollerLength=10;MicroAdapterHeight=5;Ratio=20;Radius=35;Roller=4;Eccentric=.9;Clearance=.05;Bore=22;Shaft=5;Thickness=6;Discs=1;OutputPins=6;OutputPin=5;OutputRadius=17;Web=1.5;Segments=2400;Teeth=20;Module=1;Pitch=2;Center=80;Planets=3;Wall=3;OutputShaft=8;DiscGap=1;PlanetPin=4;BearingInner=8;BearingWidth=7;BallDiameter=3.5;BallCount=7;InputRpm=30;StageGap=3;IntermediateShaft=8;RatioTolerance=1;FormatVersion=1;ModelCover=4;ModelFlange=6;ModelGap=.5;ModelBolt=3;ModelBoltCount=6;ModelShaftExtension=8;ModelInputBearingD=16;ModelInputBearingB=5;ModelCaseBearingB=7;ModelRollerAxle=2;ModelBeltThickness=1.3;ModelBushWall=1.5;}
 
  }
 
@@ -78,7 +78,7 @@ namespace GearLab {
 
   public List<Item> Items=new List<Item>(); public List<string[]> Metrics=new List<string[]>();
 
-  public HashSet<string> BadFields=new HashSet<string>();
+  public HashSet<string> BadFields=new HashSet<string>();public readonly Dictionary<string,List<string>> FieldErrors=new Dictionary<string,List<string>>();
 
   public PointF[] Gear1,Gear2,PlanetGear,BeltPath;public double Width,Height,Depth;public List<Result> Stages=new List<Result>();public List<Result> MicroStages=new List<Result>();public CadAssembly Model;public MechanismProject Mechanism;public MechanismSolution MechanismSolution;public RobotBuild Robot;public WaveParameters Wave;
 
@@ -88,7 +88,7 @@ namespace GearLab {
 
   public void Add(string n,string s,string q,string status){Items.Add(new Item(n,s,q,status));}
 
-  public void Error(string message,params string[] fields){Errors.Add(message);foreach(string f in fields)BadFields.Add(f);}
+  public void Error(string message,params string[] fields){Errors.Add(message);foreach(string f in fields){BadFields.Add(f);List<string> list;if(!FieldErrors.TryGetValue(f,out list))FieldErrors[f]=list=new List<string>();list.Add(message);}}
 
  }
 
@@ -274,11 +274,11 @@ namespace GearLab {
 
    double minRad=r.Profile.Min(a=>Math.Sqrt(a.X*a.X+a.Y*a.Y));
 
-   double centralWeb=minRad-p.Bore/2;
+   double centralWeb=minRad-p.Bore/2-Fits740.Radial(p);
 
    if(centralWeb<p.Web)r.Error("Посадка подшипника выходит за профиль или не оставляет перемычку.","Bore","Radius","Web");
 
-   double inner=p.OutputRadius-r.Hole/2-p.Bore/2,outer=minRad-p.OutputRadius-r.Hole/2;
+   double inner=p.OutputRadius-r.Hole/2-p.Bore/2-Fits740.Radial(p),outer=minRad-p.OutputRadius-r.Hole/2;
 
    if(inner<p.Web||outer<p.Web)r.Error("Отверстия под пальцы не помещаются с перемычкой "+F(p.Web)+" мм. Измените радиус пальцев, отверстия или R.","OutputRadius","OutputPin","Bore","Radius");
 
@@ -292,7 +292,7 @@ namespace GearLab {
 
    r.Metric("e·N/R",F(k));r.Metric("Вращение выхода",p.RingOutput?"По направлению входа":"Против входа");r.Metric("Схема",Scheme(p));
 
-   r.Add("Циклоидальный диск",r.Lobes+" лепестков; t="+F(p.Thickness)+" мм; посадка Ø"+F(p.Bore),p.Discs.ToString(),"По геометрии");
+   r.Add("Циклоидальный диск",r.Lobes+" лепестков; t="+F(p.Thickness)+" мм; посадка Ø"+F(p.Bore+2*Fits740.Radial(p)),p.Discs.ToString(),"По геометрии");
 
    r.Add(p.RingOutput?"Пальцы вращающегося кольца":"Пальцы неподвижного кольца",p.IntegratedRing?r.Pins+" встроенных зацепов на R="+F(p.Radius)+" мм":r.Pins+" позиций на R="+F(p.Radius)+" мм; оси/длины выбрать",p.IntegratedRing?"0 отдельно":r.Pins.ToString(),p.IntegratedRing?"В составе корпуса, без осей":"Число по геометрии");
 
@@ -482,7 +482,7 @@ namespace GearLab {
 
   [STAThread] static int Main(string[] args){
    if(args.Length>0&&args[0]=="--compound-ui-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return CompoundUiTests.Run(args[1]);}
-   if(args.Length>2&&args[0]=="--reducer-probe"){return Robot1Design.Probe(args[1],args[2]);}if(args.Length>3&&args[0]=="--robot1-build"){return Robot1Design.Build(args[1],args[2],args[3],args.Length>4&&args[4]=="generate");}if(args.Length>2&&args[0]=="--robot-dump"){return RobotDump701.Run(args[1],args[2]);}if(args.Length>0&&args[0]=="--ui701-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui701Tests.Run(args[1]);}if(args.Length>=2&&args[0]=="--compact-example"){var d=args.Length>=4?Ui703Tests.Example(double.Parse(args[2],System.Globalization.CultureInfo.InvariantCulture),double.Parse(args[3],System.Globalization.CultureInfo.InvariantCulture)):Ui703Tests.Example();d.Name="РОБОТ1 · NEMA 17 · трубчатый · вылет 520 мм · 6 осей";File.WriteAllText(args[1],d.Serialize(),new System.Text.UTF8Encoding(false));return 0;}if(args.Length>=2&&args[0]=="--ui7015-test")return Ui7015Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7016-test")return Ui7016Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7017-test")return Ui7017Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7018-test")return Ui7018Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7019-test")return Ui7019Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7020-test")return Ui7020Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7021-test")return Ui7021Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7023-test")return Ui7023Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7014-test")return Ui7014Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7013-test")return Ui7013Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7012-test")return Ui7012Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7011-test")return Ui7011Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7010-test")return Ui7010Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui709-test")return Ui709Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui708-test")return Ui708Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui707-test")return Ui707Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui706-test")return Ui706Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui703-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui703Tests.Run(args[1]);}if(args.Length>0&&args[0]=="--ui700-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui700Tests.Run(args[1]);}if(args.Length>0&&args[0]=="--ui611-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui611Tests.Run(args[1]);}if(args.Length>0&&args[0]=="--ui610-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui610Tests.Run(args[1]);}
+   if(args.Length>2&&args[0]=="--reducer-probe"){return Robot1Design.Probe(args[1],args[2]);}if(args.Length>3&&args[0]=="--robot1-build"){return Robot1Design.Build(args[1],args[2],args[3],args.Length>4&&args[4]=="generate");}if(args.Length>2&&args[0]=="--robot-dump"){return RobotDump701.Run(args[1],args[2]);}if(args.Length>0&&args[0]=="--ui701-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui701Tests.Run(args[1]);}if(args.Length>=2&&args[0]=="--compact-example"){var d=args.Length>=4?Ui703Tests.Example(double.Parse(args[2],System.Globalization.CultureInfo.InvariantCulture),double.Parse(args[3],System.Globalization.CultureInfo.InvariantCulture)):Ui703Tests.Example();d.Name="РОБОТ1 · NEMA 17 · трубчатый · вылет 520 мм · 6 осей";File.WriteAllText(args[1],d.Serialize(),new System.Text.UTF8Encoding(false));return 0;}if(args.Length>=2&&args[0]=="--ui7015-test")return Ui7015Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7016-test")return Ui7016Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7017-test")return Ui7017Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7018-test")return Ui7018Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7019-test")return Ui7019Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7020-test")return Ui7020Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7021-test")return Ui7021Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7024-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui7024Tests.Run(args[1]);}if(args.Length>=2&&args[0]=="--ui750-test")return MainForm.Test750(args[1]);if(args.Length>=2&&args[0]=="--ring742-test")return Ring742.Test(args[1]);if(args.Length>=2&&args[0]=="--drive741-test")return Drive741.Test(args[1]);if(args.Length>=2&&args[0]=="--thrust740-test")return Test740.Run(args[1]);if(args.Length>=2&&args[0]=="--planet730-test")return Modular730.Test(args[1]);if(args.Length>=2&&args[0]=="--print720-test")return PrintTest720.Run(args[1]);if(args.Length>=2&&args[0]=="--drive710-test")return Drive710.Test(args[1]);if(args.Length>=2&&args[0]=="--ui7023-test")return Ui7023Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7025-test")return Ui7025Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7026-test")return Ui7026Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7014-test")return Ui7014Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7013-test")return Ui7013Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7012-test")return Ui7012Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7011-test")return Ui7011Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui7010-test")return Ui7010Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui709-test")return Ui709Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui708-test")return Ui708Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui707-test")return Ui707Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui706-test")return Ui706Tests.Run(args[1]);if(args.Length>=2&&args[0]=="--ui703-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui703Tests.Run(args[1]);}if(args.Length>0&&args[0]=="--ui700-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui700Tests.Run(args[1]);}if(args.Length>0&&args[0]=="--ui611-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui611Tests.Run(args[1]);}if(args.Length>0&&args[0]=="--ui610-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return Ui610Tests.Run(args[1]);}
    if(args.Length>0&&args[0]=="--overload-ui-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return OverloadUiTests.Run(args[1]);}
    if(args.Length>0&&args[0]=="--overload-test")return OverloadTests.Run(args[1]);
    if(args.Length>0&&args[0]=="--compound-test")return CompoundTests.Run(args[1]);

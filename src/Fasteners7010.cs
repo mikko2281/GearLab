@@ -18,7 +18,7 @@ namespace GearLab {
  public static partial class MicroPreset {
   // Радиус пальцев (средних болтов) Micro, при котором гнёзда гаек не режут центральную опору, а втулки остаются внутри ступицы.
   // Гнёзда гаек повёрнуты гранью к оси, поэтому по радиусу гайка занимает половину размера под ключ.
-  public static double TieBoltMinRadius(Parameters p){double fit=Math.Max(.05,p.Clearance);return p.ModelInputBearingD/2+p.Web+Fasteners.NutAF(p.ModelBolt)/2+fit;}
+  public static double TieBoltMinRadius(Parameters p){double fit=Math.Max(.05,p.Clearance);return p.ModelInputBearingD/2+Fits740.Radial(p)+p.Web+Fasteners.NutAF(p.ModelBolt)/2+fit;}
   public static double TieBoltMaxRadius(Parameters p){double fit=Math.Max(.05,p.Clearance),hub=(p.ModelCaseInner>0?p.ModelCaseInner:30)/2;return hub-p.OutputPin/2-fit-p.Web;}
   // Сдвигает радиус пальцев в допустимое окно, только если он из него вышел (для M3 прежняя геометрия не меняется).
   public static bool FitTieBolt(Parameters p){if(p.Kind!=0||p.CycloidLayout!=1)return true;double lo=TieBoltMinRadius(p),hi=TieBoltMaxRadius(p);if(lo>hi+1e-9)return false;

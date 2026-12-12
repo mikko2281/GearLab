@@ -107,7 +107,7 @@ def generate(request, k):
             if len(cache)>=256:cache.pop(next(iter(cache)))
             cache[key]=shape
         solids=k.shapes(shape,k.TopAbs_SOLID)
-        if len(solids)!=1:raise ValueError(item['Id']+': expected one connected solid, got '+str(len(solids)))
+        if len(solids)!=1 and not (len(solids)==2 and item.get('Drive23') and item.get('Native') and item['Id'].endswith('MOTOR_REFERENCE')):raise ValueError(item['Id']+': expected one connected solid, got '+str(len(solids)))
         results.append(shape);report.append({'Id':item['Id'],'Volume_mm3':k.props(shape)[0],'Valid':True,'Solids':len(solids)})
     if request.get('Mode')=='assembly_audit':
         boxes=[k.bounds(s) for s in results];pairs=[];tested=0;complete=True

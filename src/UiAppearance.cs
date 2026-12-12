@@ -9,8 +9,8 @@ using System.Windows.Forms.Integration;
 namespace GearLab {
  public static class UiPalette {
   public static readonly string[] Keys={"Window","Panel","Header","Field","Text","Muted","Border","Accent","Selection","Viewport","Grid","AxisX","AxisY","AxisZ","Success","Warning","Error"};
-  static readonly string[] Dark={"#1B1D22","#24272E","#16181C","#30343D","#ECEEF2","#9AA1AE","#3A3F4A","#5B8DEF","#2A3F6B","#20232A","#383D48","#E0666C","#6DBF5B","#5C9BE6","#5CC98A","#E5B454","#F0787C"};
-  static readonly string[] Light={"#EEF0F4","#FFFFFF","#E4E7ED","#F3F5F8","#1D2330","#5E6878","#CDD2DB","#2563EB","#DBE7FF","#E9ECF1","#CBD0D9","#C0353D","#3F8A25","#2F6DB5","#1F7A45","#8A6100","#B4232F"};
+  static readonly string[] Dark={"#171D26","#202833","#131A23","#18212D","#E8EDF5","#A2B0C2","#344252","#78ABFF","#283F61","#1B2430","#334154","#E0666C","#6DBF5B","#5C9BE6","#5CC98A","#E5B454","#F0787C"};
+  static readonly string[] Light={"#EFF3F8","#FBFCFE","#E5EDF5","#EDF2F7","#19283B","#5A6D83","#CFDAE5","#2E64B8","#DFEAFE","#E7EEF5","#CBD6E2","#C0353D","#3F8A25","#2F6DB5","#1F7A45","#8A6100","#B4232F"};
   public static Color Get(string key){return Get(AppSettings.Current,key);}
   // Прежние версии записывали в файл все 17 цветов старой темы, из-за чего смена темы «не срабатывала».
   // При переходе убираем значения, совпадающие со старыми стандартными, — настоящие правки пользователя остаются.
@@ -20,7 +20,7 @@ namespace GearLab {
   static readonly Color[] DarkColors=Dark.Select(ColorTranslator.FromHtml).ToArray(),LightColors=Light.Select(ColorTranslator.FromHtml).ToArray();
   static readonly System.Collections.Concurrent.ConcurrentDictionary<string,Color> Parsed=new System.Collections.Concurrent.ConcurrentDictionary<string,Color>(StringComparer.OrdinalIgnoreCase);
   // Акцент: пары «акцент / выделение» для тёмной и светлой темы. Порядок как в GearAccent.
-  static readonly string[][] AccentHex={new[]{"#5B8DEF","#2A3F6B","#2563EB","#DBE7FF"},new[]{"#9B7BF0","#3D3270","#6D4AE0","#E7DFFF"},new[]{"#2FB8C6","#1F4B52","#0B8793","#D3F1F4"},new[]{"#4FBF7A","#254A35","#1F8A4C","#D6F2E0"},new[]{"#F0954A","#5C3F28","#C2600C","#FBE3CC"},new[]{"#EC6FA8","#5C2B44","#D23A80","#FBDCEA"}};
+  static readonly string[][] AccentHex={new[]{"#78ABFF","#283F61","#2E64B8","#DFEAFE"},new[]{"#9B7BF0","#3D3270","#6D4AE0","#E7DFFF"},new[]{"#2FB8C6","#1F4B52","#0B8793","#D3F1F4"},new[]{"#4FBF7A","#254A35","#1F8A4C","#D6F2E0"},new[]{"#F0954A","#5C3F28","#C2600C","#FBE3CC"},new[]{"#EC6FA8","#5C2B44","#D23A80","#FBDCEA"}};
   static readonly Color[][] AccentColors=AccentHex.Select(row=>row.Select(ColorTranslator.FromHtml).ToArray()).ToArray();
   public static Color AccentSample(GearAccent accent,bool dark){return AccentColors[(int)accent][dark?0:2];}
   public static Color OnAccent{get{return AppSettings.Dark?Color.FromArgb(16,18,22):Color.White;}}
@@ -79,7 +79,7 @@ namespace GearLab {
    Color parent=b.Parent==null?UiPalette.Get("Panel"):b.Parent.BackColor,field=UiPalette.Get("Field"),accent=UiPalette.Get("Accent"),text=UiPalette.Get("Text");
    Color fill=primary?accent:field;if(!b.Enabled)fill=UiPalette.Blend(fill,parent,.55);else if(down)fill=UiPalette.Blend(fill,primary?parent:accent,primary?.25:.35);else if(hover)fill=UiPalette.Blend(fill,primary?text:accent,primary?.12:.18);
    Color ink=!b.Enabled?UiPalette.Get("Muted"):primary?UiPalette.OnAccent:b.ForeColor;
-   g.Clear(parent);g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;var r=new RectangleF(.5f,.5f,b.Width-1f,b.Height-1f);float radius=Math.Min(7f,b.Height/3.2f);
+   g.Clear(parent);g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;var r=new RectangleF(.5f,.5f,b.Width-1f,b.Height-1f);float radius=Math.Min(5f,b.Height/3.2f);
    using(var path=Rounded(r,radius)){using(var brush=new SolidBrush(fill))g.FillPath(brush,path);if(b.Focused&&b.ShowFocusCues()){using(var pen=new Pen(primary?text:accent,1.6f))g.DrawPath(pen,path);}else if(!primary)using(var pen=new Pen(UiPalette.Blend(UiPalette.Get("Border"),fill,hover?.2:.35)))g.DrawPath(pen,path);}
    var flags=TextFormatFlags.VerticalCenter|TextFormatFlags.NoPrefix|TextFormatFlags.WordBreak|TextFormatFlags.EndEllipsis;var align=b.TextAlign;flags|=align==ContentAlignment.MiddleLeft||align==ContentAlignment.TopLeft||align==ContentAlignment.BottomLeft?TextFormatFlags.Left:align==ContentAlignment.MiddleRight||align==ContentAlignment.TopRight||align==ContentAlignment.BottomRight?TextFormatFlags.Right:TextFormatFlags.HorizontalCenter;
    var area=new Rectangle(b.Padding.Left+4,b.Padding.Top,Math.Max(1,b.Width-b.Padding.Horizontal-8),Math.Max(1,b.Height-b.Padding.Vertical));if(TextRenderer.MeasureText(b.Text,b.Font).Width<=area.Width)flags&=~TextFormatFlags.WordBreak;TextRenderer.DrawText(g,b.Text,b.Font,area,ink,flags);}

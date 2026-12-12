@@ -25,7 +25,7 @@ namespace GearLab {
    if(a-pin-m*(zs+2)/2<.5-1e-9)e.Add("стойки водила задевают солнце");
    if(m*(zr-2)/2-a-pin<.5-1e-9)e.Add("стойки и ролики задевают венец");
    if(Outer(p)-m*(zr+2.5)/2<1.5-1e-9)e.Add("стенка корпуса за венцом тоньше 1,5 мм");
-   double seat=(p.ModelCaseOuter>0?p.ModelCaseOuter:37)/2;if(m*(zr+2.5)/2>seat-.2+1e-9)e.Add("впадины венца выходят за посадку крупной опоры R"+Engine.F(seat)+" (венец должен вставляться через неё)");
+   double seat=(p.ModelCaseOuter>0?p.ModelCaseOuter:37)/2;double rr=m*(zr+2.5)/2;if(rr>seat-.2+1e-9&&MicroSplit.Allowed(p)){if(rr>MicroSplit.RingLimit(p)+1e-9)e.Add("венец не помещается внутри болтов разъёмного корпуса M"+Engine.F(MicroSplit.Bolt(p)));}else if(rr>seat-.2+1e-9)e.Add("впадины венца выходят за посадку крупной опоры R"+Engine.F(seat)+" (венец должен вставляться через неё)");
    if(m*(zr-2)/2<hub+1.05-1e-6)e.Add("вершины венца заходят на торец неподвижного внутреннего кольца опоры");
    if((zs+zp)*Math.Sin(Math.PI/3)<=zp+2)e.Add("соседние сателлиты пересекаются");
    if(zs<12||zp<12)e.Add("меньше 12 зубьев у солнца или сателлита — подрез ножки зуба");
@@ -52,7 +52,7 @@ namespace GearLab {
   // 7.0.14: варианты выходной ступени (водило неподвижно, выход — корпус): для каждой пары Zs/Zr — наибольший модуль (шаг 0,01).
   public struct Option{public int Zs,Zr;public double M,Ratio;}
   static readonly Dictionary<string,List<Option>> optionCache=new Dictionary<string,List<Option>>();
-  static string Key(Parameters p,string kind){return kind+"|"+string.Join("|",new double[]{p.Shaft,p.ShaftClearance,p.Clearance,p.ModelBolt,p.Web,p.ModelInputBearingD,p.ModelCaseInner,p.ModelCaseOuter,p.OutputPin,p.Radius,p.Roller,p.Wall}.Select(v=>v.ToString("R",System.Globalization.CultureInfo.InvariantCulture)));}
+  static string Key(Parameters p,string kind){return kind+"|"+string.Join("|",new double[]{p.Shaft,p.ShaftClearance,p.Clearance,p.ModelBolt,p.Web,p.ModelInputBearingD,p.ModelCaseInner,p.ModelCaseOuter,p.OutputPin,p.Radius,p.Roller,p.Wall,p.Overall,p.MicroCaseBolt,MicroSplit.Forbid?1:0}.Select(v=>v.ToString("R",System.Globalization.CultureInfo.InvariantCulture)));}
   static List<Option> Cached(Parameters p,string kind,Func<List<Option>> make){string k=Key(p,kind);List<Option> v;lock(optionCache){if(optionCache.TryGetValue(k,out v))return v;}v=make();lock(optionCache){if(optionCache.Count>64)optionCache.Clear();optionCache[k]=v;}return v;}
   public static List<Option> FinalOptions(Parameters p){return Cached(p,"final",()=>FinalOptionsRaw(p));}
   static List<Option> FinalOptionsRaw(Parameters p){var list=new List<Option>();var q=Engine.Clone(p);for(int zs=12;zs<=40;zs++)for(int zr=zs+24;zr<=80;zr++){if((zr-zs)%2!=0||(zr+zs)%3!=0)continue;int zp=(zr-zs)/2;for(int k=200;k>=50;k--){q.Module=k/100.0;if(Problems(q,zs,zp,zr).Count==0){list.Add(new Option{Zs=zs,Zr=zr,M=q.Module,Ratio=(double)zr/zs});break;}}}return list;}
@@ -65,10 +65,10 @@ namespace GearLab {
   public const double PinGap=.2,PinSocket=.05,HeadRecess=.3;
   public static double LowerPinFor(int zs,int zp,int zr,double m){double a=m*(zs+zp)/2,root=m*(zp-2.5)/2,sunTip=m*(zs+2)/2;double d=Math.Min(5,Math.Min(2*(root-1-PinGap),Math.Min(2*(LowerPlate-.8-a),2*(a-sunTip-1.1))));return Math.Max(LowerPin,Math.Floor(d*10+1e-6)/10);}
   // 7.0.20: блок нижних ступеней стягивают 4 винта мотора насквозь (палуба → кольца → основание → резьба мотора).
-  public static double StackBolt(Parameters p){return p.MotorHole>=4.5?5:3;}
+  public static double StackBolt(Parameters p){return Drive710.Is23(p)?4:p.MotorHole>=4.5?5:3;}
   public static bool HasMotor(Parameters p){return p.MotorFrame>0&&p.MotorMount>0&&p.MotorHole>0;}
   // Конец вала мотора над нижней гранью основания (торец мотора — z = −высота адаптера).
-  public static double MotorTip(Parameters p){return -p.MicroAdapterHeight+Math.Max(MotorStepModel.NemaShaftLength,MotorStepModel.ShaftLength);}
+  public static double MotorTip(Parameters p){return -p.MicroAdapterHeight+(Drive710.Is23(p)?21:Math.Max(MotorStepModel.NemaShaftLength,MotorStepModel.ShaftLength));}
   // {подъём блока ступеней, Z опоры головки винта, длина винта}. Подъём — наименьший, при котором вал мотора кончается не выше 0,5 мм
   // под водилом ступени 1 и стандартный винт входит в резьбу мотора на 3…4 мм (глубина резьбы NEMA 17 обычно 4,5) (без мотора — доходит до низа гайки в основании).
   public static double[] StackScrew(Parameters p,int lower){double t=p.ModelCover,g=p.ModelGap,A=p.MicroAdapterHeight,head=Fasteners.HeadHeight(StackBolt(p));bool motor=HasMotor(p);
@@ -117,7 +117,7 @@ namespace GearLab {
    if(p.PlanetStages>=1&&p.PlanetStages<=3&&p.PlanetStages!=stages){var probe=Clone(p);if(MicroPlanetPreset.Fit(probe)){r.Error("Число ступеней изменено — включите автоподбор, чтобы подобрать зубья.","PlanetStages");return;}}
    r.Z1=p.Teeth;int zrOut=p.PlanetFinalZr>0?p.PlanetFinalZr:MicroPlanetPreset.Ring(r.Z1,p.Ratio/lower);if(zrOut==0){r.Error("Для Zs="+r.Z1+" нет венца с равномерными 3 сателлитами.","Teeth","Ratio");return;}
    r.Z2=zrOut;r.Zp=(zrOut-r.Z1)/2;r.Actual=lower*r.Z2/r.Z1;r.Envelope=p.Module*r.Z2;if((zrOut-r.Z1)%2!=0||(zrOut+r.Z1)%3!=0)r.Error("Выходная ступень: неравномерные сателлиты. Включите автоподбор.","Ratio");
-   if(Math.Abs(r.Actual/p.Ratio-1)*100>p.RatioTolerance+1e-8&&p.AutoFit){var parts=new List<string>();for(int n=1;n<=3;n++){var rg=MicroPlanetPreset.Range(p,n);if(rg!=null)parts.Add(n+" ступ.: "+F(rg[0])+"…"+F(rg[1]));}r.Error("Micro планетарный: i="+F(p.Ratio)+" не подбирается в каркасе 42 мм"+(p.PlanetStages>=1?" при "+p.PlanetStages+" ступ.":"")+" (допуск "+F(p.RatioTolerance)+" %). Достижимо примерно: "+string.Join("; ",parts)+". Внутри диапазона доступны не все значения — увеличьте допуск или число ступеней.","Ratio","PlanetStages","RatioTolerance");return;}
+   if(Math.Abs(r.Actual/p.Ratio-1)*100>p.RatioTolerance+1e-8&&p.AutoFit){var parts=new List<string>();for(int n=1;n<=3;n++){var rg=MicroPlanetPreset.Range(p,n);if(rg!=null)parts.Add(n+" ступ.: "+F(rg[0])+"…"+F(rg[1]));}r.Error("Micro планетарный: i="+F(p.Ratio)+" не подбирается в каркасе "+F(p.Overall)+" мм"+(p.PlanetStages>=1?" при "+p.PlanetStages+" ступ.":"")+" (допуск "+F(p.RatioTolerance)+" %). Достижимо примерно: "+string.Join("; ",parts)+". Внутри диапазона доступны не все значения — увеличьте допуск или число ступеней.","Ratio","PlanetStages","RatioTolerance");return;}
    if(Math.Abs(r.Actual/p.Ratio-1)*100>p.RatioTolerance+1e-8)r.Error("Отношение "+F(r.Actual)+" отличается от "+F(p.Ratio)+" больше допуска "+F(p.RatioTolerance)+" %.","Ratio","RatioTolerance","Teeth");
    double a=p.Module*(r.Z1+r.Zp)/2;if(Math.Abs(a-p.OutputRadius)>1e-4)r.Error("Оси сателлитов (R"+F(a)+") должны совпадать с радиусом стяжек (R"+F(p.OutputRadius)+"): ролики сателлитов надеты на стяжки. Включите автоподбор.","OutputRadius","Module","Teeth");
    foreach(string e in MicroPlanetPreset.Problems(p,r.Z1,r.Zp,r.Z2))r.Error("Micro планетарный: "+e+".","Module","Teeth","Ratio");
@@ -128,7 +128,7 @@ namespace GearLab {
     r.Metric("Оси сателлитов нижних ступеней","печатные, Ø"+string.Join(" / ",r.MicroStages.Select(st=>F(MicroPlanetPreset.LowerPinFor(st.Z1,st.Zp,st.Z2,st.P.Module))))+" мм, заодно с нижней половиной водила");
     r.Add("Винт M"+F(bolt)+" DIN 912 — стягивает ступени "+(motor?"с мотором":"с основанием"),"M"+F(bolt)+"×"+F(sc[2]),"4","По геометрии");}
    r.Add("Солнце на входном валу (печать)","z="+r.Z1+", m="+F(p.Module),"1","По геометрии");r.Add("Сателлит (печать)","z="+r.Zp+", m="+F(p.Module)+", отверстие под ролик Ø"+F(p.OutputPin),"3","По геометрии");
-   r.Add("Венец в стенке корпуса (печать)","z="+r.Z2+", m="+F(p.Module),"1","По геометрии");r.Add("Алюминиевый ролик M3×5×10 (ось сателлита)","Ø"+F(p.OutputPin)+" × "+F(p.MicroRollerLength)+" на стяжке M"+F(p.ModelBolt),"3","BOM референса");
+   r.Add("Венец в стенке корпуса (печать)","z="+r.Z2+", m="+F(p.Module),"1","По геометрии");r.Add("Алюминиевый ролик M"+F(p.ModelBolt)+"×"+F(p.OutputPin)+"×"+F(p.MicroRollerLength)+" (ось сателлита"+(MicroHeight.Standard(p)?")":"; отрезать по месту)"),"Ø"+F(p.OutputPin)+" × "+F(p.MicroRollerLength)+" на стяжке M"+F(p.ModelBolt),"3",p.MicroRollerLength==10?"BOM референса":"По геометрии");/* 7.0.26: длина ролика следует за высотой */
    r.Add("Опоры корпуса","30×37×4 2RS","2","BOM референса");r.Add("Опоры входа","7×13×4 2RS","2","BOM референса");
    r.Notes.Add("Micro планетарный: эвольвентные колёса, "+(p.HelixAngle>0?"косой зуб β="+F(p.HelixAngle)+"°":"прямой зуб")+". Прочность зубьев, КПД и люфт не рассчитаны — заявленные референсом 93 %, 1–2 Н·м и ±35′ к этой модели не переносятся.");
   }

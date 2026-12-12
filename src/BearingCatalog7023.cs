@@ -39,7 +39,7 @@ namespace GearLab {
    return l;}
 
   // Модель подстраивается под выбранные подшипники: тот же габарит, а если не помещается — габарит растёт.
-  public static string Apply(Parameters p){double size=p.Overall;var q=Engine.Clone(q0(p));q.AutoFit=true;if(Engine.FitOverall(q)&&Valid(q)){Copy(q,p);return null;}
+  public static string Apply(Parameters p){double size=p.Overall;var q=Engine.Clone(q0(p));q.AutoFit=true;if(Engine.FitOverall(q)&&Valid(q)){Copy(q,p);return p.Overall>size?"Габарит увеличен до "+Engine.F(p.Overall)+" мм под выбранную опору.":null;}
    double step=MicroSize.Is(p)?1:2,max=MicroSize.Is(p)?MicroSize.Max:2000;for(double s=Math.Max(size,MicroSize.Is(p)?MicroSize.Base:10)+step;s<=max;s+=step){var t=Engine.Clone(p);t.Overall=s;t.AutoFit=true;if(Engine.FitOverall(t)&&Valid(t)){Copy(t,p);return "Габарит увеличен с "+Engine.F(size)+" до "+Engine.F(s)+" мм, чтобы поместились подшипники.";}}
    return "С этими подшипниками редуктор не строится ни в одном габарите до "+Engine.F(max)+" мм.";}
   static Parameters q0(Parameters p){return p;}

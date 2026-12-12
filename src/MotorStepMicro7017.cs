@@ -25,7 +25,10 @@ namespace GearLab {
   public static bool StepMotorFits(Parameters p){return p.MotorFrame>=41&&p.MotorFrame<=43.5&&p.MotorMount>=30.5&&p.MotorMount<=31.8&&p.MotorPilot>=21.5&&p.MotorPilot<=22.5;}
   public static bool MicroLayout(Parameters p){return (p.Kind==0||p.Kind==3||p.Kind==4)&&p.CycloidLayout==1;}
 
-  void MotorFromStep(){if(!MicroLayout(p)||!StepMotorFits(p))return;var body=model.Parts.FirstOrDefault(q=>q.Reference&&q.Id.EndsWith("MOTOR_REFERENCE")&&q.MeshOverride==null&&q.Sections.Count>0);if(body==null)return;
+  void MotorFromStep(){if(Drive710.Is23(p)){
+    var motor23=model.Parts.FirstOrDefault(x=>x.Reference&&x.Id.EndsWith("MOTOR_REFERENCE"));
+    if(motor23==null)return;
+    if(MicroLayout(p)||p.Kind==0)Drive741.Attach(motor23);else Drive741.Mount(model,p,motor23);return;}if(!MicroLayout(p)||!StepMotorFits(p))return;var body=model.Parts.FirstOrDefault(q=>q.Reference&&q.Id.EndsWith("MOTOR_REFERENCE")&&q.MeshOverride==null&&q.Sections.Count>0);if(body==null)return;
    double face=body.Sections[0].Top;foreach(var s in body.Sections){s.Bottom-=face;s.Top-=face;}body.Placement.Translate(new Vector3D(0,0,face));
    body.MeshOverride=MotorStepModel.Mesh(0);body.Label=MotorStepModel.Names[0];body.Color=MotorStepModel.Colors[0];body.Note="3D-модель мотора из "+MotorStepModel.Source+" (6 тел: статор, крышки, вал, разъём). Только для вида и STEP; размеры посадки редуктора — из параметров мотора (вал Ø"+Engine.F(p.Shaft)+", бурт Ø"+Engine.F(p.MotorPilot)+").";
    int index=model.Parts.IndexOf(body);

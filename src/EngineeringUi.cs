@@ -6,11 +6,11 @@ namespace GearLab {
  public static class EngineeringUi {
   public const int Width=372;
   public static Label Title(string text){return new Label{Text=text,AutoSize=true,MaximumSize=new Size(Width,0),Font=new Font("Segoe UI Semibold",12f),Margin=new Padding(0,6,0,2)};}
-  public static Label Heading(string text){return new Label{Text=text,AutoSize=true,MaximumSize=new Size(Width,0),Font=new Font("Segoe UI Semibold",10f),Margin=new Padding(0,12,0,4)};}
+  public static Label Heading(string text){return new Label{Text=text,AutoSize=true,MaximumSize=new Size(Width,0),Font=new Font("Segoe UI Semibold",10f),Margin=new Padding(0,16,0,8)};}
   public static Label Hint(string text){return new Label{Text=text,AutoSize=true,MaximumSize=new Size(Width,0),Tag="muted",Font=new Font("Segoe UI",8.75f),Margin=new Padding(0,0,0,6)};}
   public static FlowLayoutPanel Column(){return new FlowLayoutPanel{FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty,Padding=Padding.Empty};}
   public static FlowLayoutPanel Row(){return new FlowLayoutPanel{FlowDirection=FlowDirection.LeftToRight,WrapContents=false,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=new Padding(0,2,0,2),Padding=Padding.Empty};}
-  public static Button Action(string text,Action click,bool primary=false,int width=0){var b=new Button{Text=text,AutoSize=width<=0,Width=Math.Max(width,60),Height=34,MinimumSize=new Size(60,34),Margin=new Padding(0,4,8,4),FlatStyle=FlatStyle.Flat,Padding=new Padding(8,0,8,0)};b.Click+=(s,e)=>click();return primary?UiAppearance.Primary(b):b;}
+  public static Button Action(string text,Action click,bool primary=false,int width=0){var b=new Button{Text=text,AutoSize=width<=0,Width=Math.Max(width,60),Height=36,MinimumSize=new Size(60,36),Margin=new Padding(0,4,8,4),FlatStyle=FlatStyle.Flat,Padding=new Padding(8,0,8,0)};b.Click+=(s,e)=>click();return primary?UiAppearance.Primary(b):b;}
   // Левая колонка вкладки: прокручивается, ширина фиксирована, справа — 3D или схема.
   public static FlowLayoutPanel ScrollColumn(){return new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoScroll=true,Padding=new Padding(18,12,10,18)};}
  }
@@ -18,19 +18,20 @@ namespace GearLab {
  // Числовое поле: «Название  [значение] ед.» и подсказка под ним. Пустое значение допускается
  // только у необязательных величин (null = «не задано / не определено»).
  public sealed class NumberField:FlowLayoutPanel {
-  readonly Label caption=new Label(),unit=new Label(),hint=new Label();readonly string title;public readonly TextBox Box=new TextBox();readonly Timer delay=new Timer{Interval=600};
+  readonly Label caption=new Label(),unit=new Label(),hint=new Label();readonly StatusLabel error=new StatusLabel{Status="Error"};readonly string title;public readonly TextBox Box=new TextBox();readonly Timer delay=new Timer{Interval=600};
   public double Min,Max;public bool Optional;public int Digits=3;public event Action Committed;bool setting;double? last;
   [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern IntPtr SendMessage(IntPtr h,int msg,IntPtr w,string l);
   public NumberField(string title,string units,double min,double max,bool optional=false,string help=null,string empty=null){FlowDirection=FlowDirection.TopDown;WrapContents=false;AutoSize=true;AutoSizeMode=AutoSizeMode.GrowAndShrink;Margin=new Padding(0,4,0,4);Min=min;Max=max;Optional=optional;this.title=title;
    var row=EngineeringUi.Row();caption.Text=title;caption.Width=196;caption.Height=28;caption.TextAlign=ContentAlignment.MiddleLeft;caption.AutoEllipsis=true;Box.Width=104;Box.TextAlign=HorizontalAlignment.Right;Box.Margin=new Padding(0,3,6,0);Box.AccessibleName=title;unit.Text=units;unit.AutoSize=true;unit.Tag="muted";unit.Margin=new Padding(0,7,0,0);row.Controls.Add(caption);row.Controls.Add(Box);row.Controls.Add(unit);Controls.Add(row);
    if(!string.IsNullOrEmpty(help)){hint.Text=help;hint.AutoSize=true;hint.MaximumSize=new Size(EngineeringUi.Width,0);hint.Tag="muted";hint.Font=new Font("Segoe UI",8.5f);hint.Margin=new Padding(0,0,0,2);Controls.Add(hint);}
+   error.Font=new Font("Segoe UI",8.5f);error.MaximumSize=new Size(EngineeringUi.Width,0);error.Margin=new Padding(0,0,0,4);error.Visible=false;Controls.Add(error);
    if(!string.IsNullOrEmpty(empty))Box.HandleCreated+=(s,e)=>SendMessage(Box.Handle,0x1501,(IntPtr)1,I18n.T(empty));
    Box.TextChanged+=(s,e)=>{if(setting)return;MarkValidity();delay.Stop();delay.Start();};Box.Leave+=(s,e)=>Commit();Box.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;Commit();}};delay.Tick+=(s,e)=>{delay.Stop();Commit();};Disposed+=(s,e)=>delay.Dispose();}
   public string Title{get{return title;}}
   public bool TryRead(out double? value){value=null;string t=Box.Text.Trim().Replace(',','.');if(t.Length==0)return Optional;double v;if(!double.TryParse(t,NumberStyles.Float,CultureInfo.InvariantCulture,out v)||double.IsNaN(v)||double.IsInfinity(v)||v<Min||v>Max)return false;value=v;return true;}
   public double? Value{get{double? v;return TryRead(out v)?v:last;}set{setting=true;try{last=value;Box.Text=value.HasValue?Math.Round(value.Value,Digits).ToString("0.######",CultureInfo.InvariantCulture):"";MarkValidity();}finally{setting=false;}}}
   public bool Valid{get{double? v;return TryRead(out v);}}
-  void MarkValidity(){Box.ForeColor=Valid?UiPalette.Get("Text"):UiPalette.Get("Error");}
+  void MarkValidity(){bool valid=Valid;Box.ForeColor=valid?SystemColors.ControlText:Color.Firebrick;error.Text=valid?"":"Введите число "+Min+"…"+Max+".";error.Visible=!valid;}
   void Commit(){delay.Stop();double? v;if(!TryRead(out v)){MarkValidity();return;}if(v==last)return;last=v;if(Committed!=null)Committed();}
  }
 
@@ -57,7 +58,7 @@ namespace GearLab {
 
  // Рамка-карточка: группирует поля, не меняя фон (детям не нужен отдельный цвет).
  public sealed class Card:FlowLayoutPanel {
-  public Card(){FlowDirection=FlowDirection.TopDown;WrapContents=false;AutoSize=true;AutoSizeMode=AutoSizeMode.GrowAndShrink;Padding=new Padding(14,10,14,12);Margin=new Padding(0,6,0,8);MinimumSize=new Size(EngineeringUi.Width+28,0);DoubleBuffered=true;ResizeRedraw=true;}
+  public Card(){FlowDirection=FlowDirection.TopDown;WrapContents=false;AutoSize=true;AutoSizeMode=AutoSizeMode.GrowAndShrink;Padding=new Padding(16,12,16,12);Margin=new Padding(0,8,0,12);MinimumSize=new Size(EngineeringUi.Width+28,0);DoubleBuffered=true;ResizeRedraw=true;}
   protected override void OnPaint(PaintEventArgs e){base.OnPaint(e);e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;using(var path=UiAppearance.Rounded(new RectangleF(.5f,.5f,Width-1.5f,Height-1.5f),10))using(var pen=new Pen(UiPalette.Blend(UiPalette.Get("Border"),UiPalette.Get("Text"),.08)))e.Graphics.DrawPath(pen,path);}
  }
 

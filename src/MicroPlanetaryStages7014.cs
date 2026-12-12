@@ -20,20 +20,21 @@ namespace GearLab {
    double bolt=MicroPlanetPreset.StackBolt(p),headH=Fasteners.HeadHeight(bolt),headD=Fasteners.HeadDiameter(bolt),hole=Math.Max(p.MotorHole,bolt+2*Fit),lnutH=Fasteners.NutHeight(bolt),lnutAF=Fasteners.NutAF(bolt),bz=-p.MicroAdapterHeight;
    var motorAt=MotorPositions();bool motor=motorAt.Count>0;double half=(p.MotorMount>0?p.MotorMount:31)/2;
    var stackBolts=motor?motorAt:new List<PointF>{new PointF((float)-half,(float)-half),new PointF((float)-half,(float)half),new PointF((float)half,(float)-half),new PointF((float)half,(float)half)};
+   Predicate<CadLoop> oldBolt=h=>h.Circle&&stackBolts.Any(v=>Math.Abs(v.X-h.X)<.001&&Math.Abs(v.Y-h.Y)<.001);
    Func<List<CadLoop>> boltHoles=()=>stackBolts.Select(v=>C(v.X,v.Y,hole/2)).ToList();
    // 1. Выходная ступень поднимается на zD; мотор и адаптер остаются на месте. Короткие винты мотора заменяются длинными (шаг 5).
    var original=basePart.Sections.Select(s=>new CadSection(s.Bottom,s.Top,s.Outer,s.Holes.ToList())).ToList();
    model.Parts.RemoveAll(q=>q.Id.Contains("MOTOR_SCREW"));foreach(var q in model.Parts.ToList()){if(q.Reference)continue;Shift(q,zD);}
    // 2. Бывшее основание → палуба: без адаптера, квадратная, с цековками головок винтов мотора.
-   basePart.Sections.RemoveAll(s=>s.Bottom<zD-1e-9);foreach(var s in basePart.Sections){if(s.Top<=zD+t+1e-9)s.Outer=square;s.Holes.RemoveAll(h=>Math.Sqrt(h.X*h.X+h.Y*h.Y)>outer-3);}
+   basePart.Sections.RemoveAll(s=>s.Bottom<zD-1e-9);foreach(var s in basePart.Sections){if(s.Top<=zD+t+1e-9)s.Outer=square;s.Holes.RemoveAll(oldBolt);}
    foreach(var v in stackBolts){HoleRange(basePart,C(v.X,v.Y,hole/2),zD,seat);HoleRange(basePart,C(v.X,v.Y,headD/2+Fit),seat,zD+t);}
    basePart.Label="Micro: палуба выходной ступени (основание корпуса, гнёзда гаек стяжек, опора входа, головки винтов мотора)";
    // 3. Новое квадратное основание на моторе: адаптер прежний, плита — с отверстием под вал мотора и сквозными отверстиями винтов мотора.
-   var newBase=Part("MICRO_STACK_BASE","Micro: квадратное основание NEMA 17 под ступени","fixed",plastic);
-   foreach(var s in original.Where(x=>x.Bottom<-1e-9))newBase.Sections.Add(new CadSection(s.Bottom,s.Top,s.Outer,s.Holes.Where(h=>Math.Sqrt(h.X*h.X+h.Y*h.Y)<=outer-3).Concat(boltHoles())));
+   var newBase=Part("MICRO_STACK_BASE","Micro: квадратное основание мотора под ступени","fixed",plastic);
+   foreach(var s in original.Where(x=>x.Bottom<-1e-9))newBase.Sections.Add(new CadSection(s.Bottom,s.Top,s.Outer,s.Holes.Where(h=>!oldBolt(h)).Concat(boltHoles())));
    foreach(var s in original.Where(x=>x.Bottom>=-1e-9&&x.Top<=t+1e-9)){var holes=new List<CadLoop>{C(0,0,p.Shaft/2+1)};holes.AddRange(boltHoles());newBase.Sections.Add(new CadSection(s.Bottom,s.Top,s.Outer,holes));}
    if(!motor){double nb=newBase.Sections.Min(s=>s.Bottom);bz=nb;foreach(var v in stackBolts)HoleRange(newBase,CadLoop.Polygon(RadialHex(v.X,v.Y,lnutAF+2*Fit)),nb,nb+lnutH);}
-   newBase.Note=motor?"Основание многоступенчатого Micro: адаптер NEMA 17 и сквозные отверстия 4 винтов мотора — винты проходят через палубу, кольца ступеней и основание в резьбу мотора.":"Основание многоступенчатого Micro без мотора: 4 гнезда гаек M"+Engine.F(bolt)+" снизу.";
+   newBase.Note=motor?"Основание многоступенчатого Micro: адаптер мотора и сквозные отверстия 4 винтов мотора — винты проходят через палубу, кольца ступеней и основание в резьбу мотора.":"Основание многоступенчатого Micro без мотора: 4 гнезда гаек M"+Engine.F(bolt)+" снизу.";
    // 4. Нижние ступени.
    var sunPrev=(CadPart)null;double tb=Math.Tan(p.HelixAngle*Math.PI/180);var pinSizes=new List<double>();
    for(int i=0;i<stages.Count;i++){var st=stages[i];double m=st.P.Module,z0=t+lift+i*hs,pl0=z0+g,pl1=pl0+MicroPlanetPreset.LowerPlateT,gz0=pl1+g,gz1=gz0+MicroPlanetPreset.LowerGear,ph0=gz1+g,ph1=ph0+MicroPlanetPreset.LowerPlateT,zm=(gz0+gz1)/2;
@@ -75,7 +76,7 @@ namespace GearLab {
    foreach(var v in stackBolts){MicroFastener("MOTOR_SCREW","Micro: винт M"+Engine.F(bolt)+"×"+Engine.F(screwL)+" (DIN 912) — насквозь через палубу, "+stages.Count+" кольц"+(stages.Count==1?"о":"а")+" ступеней и основание "+(motor?"в резьбу мотора":"в гайку"),v.X,v.Y,seat,screwL,bolt);if(!motor)Extrude("STACK_NUT","Гайка M"+Engine.F(bolt)+" (ISO 4032)","fastener",steel,CadLoop.Polygon(RadialHex(v.X,v.Y,lnutAF)),bz,lnutH,C(v.X,v.Y,bolt/2));}
    double engage=screwL-(seat-bz);
    model.Notes.Add("Многоступенчатый Micro: "+stages.Count+" ступ. с неподвижным венцом в кольце корпуса (выход — водило) под выходной ступенью. Водила — две печатные половины с сегментами между сателлитами; оси сателлитов Ø"+string.Join("/",pinSizes.Select(x=>Engine.F(x)))+" мм напечатаны заодно с нижней половиной и входят в гнёзда верхней (стальные штифты не нужны); водило и солнце следующей ступени — одна деталь. Опоры водил — центрирование по сателлитам (плавающее солнце), отдельных подшипников нет.");
-   model.Notes.Add("Крепление ступеней (7.0.20): палуба, "+stages.Count+" кольц"+(stages.Count==1?"о":"а")+" ступеней и основание — квадрат "+Engine.F(2*outer)+" мм, стянуты 4 винтами M"+Engine.F(bolt)+"×"+Engine.F(screwL)+" "+(motor?"насквозь в резьбу мотора (в резьбе "+Engine.F(engage)+" мм)":"в гайки основания")+". Блок ступеней поднят на "+Engine.F(lift)+" мм: конец вала мотора ("+Engine.F(MotorStepModel.NemaShaftLength)+" мм) остаётся внутри солнца ступени 1 и не упирается в водило.");
+   model.Notes.Add("Крепление ступеней (7.0.20): палуба, "+stages.Count+" кольц"+(stages.Count==1?"о":"а")+" ступеней и основание — квадрат "+Engine.F(2*outer)+" мм, стянуты 4 винтами M"+Engine.F(bolt)+"×"+Engine.F(screwL)+" "+(motor?"насквозь в резьбу мотора (в резьбе "+Engine.F(engage)+" мм)":"в гайки основания")+". Блок ступеней поднят на "+Engine.F(lift)+" мм: конец вала мотора ("+Engine.F(Drive710.Is23(p)?21:MotorStepModel.NemaShaftLength)+" мм) остаётся внутри солнца ступени 1 и не упирается в водило.");
    return zD;}
  }
 }

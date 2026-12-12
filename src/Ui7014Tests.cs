@@ -28,7 +28,7 @@ namespace GearLab {
    File.WriteAllText(path,new System.Web.Script.Serialization.JavaScriptSerializer{MaxJsonLength=int.MaxValue}.Serialize(new Dictionary<string,object>{{"parts",parts}}));}
   public static int Run(string folder){Directory.CreateDirectory(folder);
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(typeof(ReleaseSupport).Assembly.GetName().Version.ToString(3)==ReleaseSupport.Version,"application and EXE versions match");
     var p=MicroPlanetPreset.Starter();Check(p.PlanetStages==0&&MicroPlanetPreset.Stages(p)==1,"starter: auto stages, 4:1 single stage");
     // Передаточные числа одной ступени.
     var ok1=new List<string>();var bad1=new List<string>();for(double i=2;i<=5.001;i+=.25){var q=MicroPlanetPreset.Starter();q.PlanetStages=1;q.Ratio=i;var r=Engine.FitOverall(q)?Engine.Calculate(q):null;if(r!=null&&r.Valid)ok1.Add(Engine.F(i)+"→"+Engine.F(r.Actual));else bad1.Add(Engine.F(i));}

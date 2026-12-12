@@ -1,3 +1,9 @@
+# GearLab 7.5.0
+
+[Изменения и ограничения](docs/updates/7.5.0.md) · [Версия для Windows](https://github.com/mikko2281/GearLab/releases/tag/v7.5.0) · [Примеры](examples/7.5.0)
+
+## Архив предыдущих версий
+
 # GearLab 7.0.23
 
 Параметрические передачи и робототехника.

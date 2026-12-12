@@ -7,7 +7,7 @@ namespace GearLab {
   static CadAssembly Build(Parameters p){var r=Engine.Calculate(Engine.Clone(p));return r.Valid?CadBuilder.Build(r,false):null;}
   public static int Run(string folder){Directory.CreateDirectory(folder);logFile=Path.Combine(folder,"ui7023-progress.txt");File.WriteAllText(logFile,"");
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(typeof(ReleaseSupport).Assembly.GetName().Version.ToString(3)==ReleaseSupport.Version,"application and assembly versions match");
     Check(BearingCatalog.Describe(new double[]{30,42,7}).Contains("61806")&&BearingCatalog.Describe(new double[]{30,42,7}).Contains("ГОСТ 1000806"),"каталог: 30×42×7 = 61806 / ГОСТ 1000806");
     Check(BearingCatalog.Describe(new double[]{30,37,4}).Contains("6706")&&BearingCatalog.Describe(new double[]{30,37,4}).Contains("по ГОСТ аналога нет"),"каталог: 30×37×4 = 6706 (ISO), без ГОСТ — так и написано");
     Check(BearingCatalog.Describe(new double[]{31,38,4}).Contains("нестандартный"),"свой размер 31×38×4 помечен как нестандартный");

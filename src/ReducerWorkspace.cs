@@ -12,7 +12,7 @@ namespace GearLab {
 
   public void SelectWave(){Choose(4);if(Visible)ActivateFamily();}
 
-  void ActivateFamily(){if(!Visible)return;if(ordinary==null){ordinary=new MainForm();ordinary.ConfigureHostedKind();ordinary.HostedKindChanged+=k=>{if(selectedKind!=k){selectedKind=k;Choose(k);}};Embed(ordinary);}ordinary.SetHostedKind(selectedKind);active=ordinary;active.Show();active.BringToFront();active.PerformLayout();((IWorkspaceDocument)ordinary).WorkspaceActivate(true);Text="Редукторы · "+family.Text;}
+  void ActivateFamily(){if(!Visible)return;if(ordinary==null){ordinary=new MainForm();ordinary.ConfigureHostedKind();ordinary.HostedKindChanged+=k=>{if(selectedKind!=k){selectedKind=k;Choose(k);}};Embed(ordinary);ordinary.ShowFullModel();}ordinary.SetHostedKind(selectedKind);active=ordinary;active.Show();active.BringToFront();active.PerformLayout();((IWorkspaceDocument)ordinary).WorkspaceActivate(true);Text="Редукторы · "+family.Text;}
   void Embed(Form form){form.TopLevel=false;form.FormBorderStyle=FormBorderStyle.None;form.MinimumSize=Size.Empty;form.Dock=DockStyle.Fill;surface.Controls.Add(form);}
   public bool WorkspaceCanClose(){return ordinary==null||((IWorkspaceDocument)ordinary).WorkspaceCanClose();}
   public void WorkspaceApproveClose(){if(ordinary!=null)((IWorkspaceDocument)ordinary).WorkspaceApproveClose();}

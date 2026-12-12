@@ -22,13 +22,13 @@ namespace GearLab {
 
    Root.MouseDown+=(s,e)=>{if(e.ChangedButton!=MouseButton.Left&&e.ChangedButton!=MouseButton.Middle)return;CancelCameraTween();Root.Focus();if(e.ClickCount==2&&!MoveParts){Fit();e.Handled=true;return;}previous=start=e.GetPosition(Root);dragging=true;panning=e.ChangedButton==MouseButton.Middle||(Keyboard.Modifiers&ModifierKeys.Shift)!=0;if(MoveParts&&!panning){Pick(start);BeginPartDrag(selected,start);}Root.CaptureMouse();Root.Cursor=panning||movingPart!=null?Cursors.SizeAll:Cursors.Hand;e.Handled=true;};
 
-   Root.MouseMove+=(s,e)=>{if(!dragging)return;var point=e.GetPosition(Root);if(movingPart!=null)DragPart(point);else if(panning)Camera.Pan(point.X-previous.X,point.Y-previous.Y,Root.ActualWidth);else Camera.Orbit(point.X-previous.X,point.Y-previous.Y);previous=point;e.Handled=true;};
+   Root.MouseMove+=(s,e)=>{if(!dragging)return;var point=e.GetPosition(Root);if(movingPart!=null)DragPart(point);else if(panning){manual750=true;Camera.Pan(point.X-previous.X,point.Y-previous.Y,Root.ActualWidth);}else Camera.Orbit(point.X-previous.X,point.Y-previous.Y);previous=point;e.Handled=true;};
 
    Root.MouseUp+=(s,e)=>{if(!dragging)return;var end=e.GetPosition(Root);bool click=!panning&&movingPart==null&&(end-start).Length<4;EndPartDrag(false);dragging=false;Root.ReleaseMouseCapture();Root.Cursor=Cursors.Arrow;if(click)Pick(end);e.Handled=true;};Root.LostMouseCapture+=(s,e)=>{EndPartDrag(false);dragging=false;Root.Cursor=Cursors.Arrow;};
 
-   Root.MouseWheel+=(s,e)=>{CancelCameraTween();var point=e.GetPosition(Root);Camera.Zoom(e.Delta,point.X,point.Y,Root.ActualWidth,Root.ActualHeight);e.Handled=true;};Root.KeyDown+=(s,e)=>{CancelCameraTween();if(e.Key==Key.Escape&&movingPart!=null){EndPartDrag(true);dragging=false;Root.ReleaseMouseCapture();e.Handled=true;}else if(e.Key==Key.F||e.Key==Key.Home){Fit();e.Handled=true;}else if(e.Key==Key.Left||e.Key==Key.Right){Camera.Orbit(e.Key==Key.Left?-8:8,0);e.Handled=true;}else if(e.Key==Key.Up||e.Key==Key.Down){Camera.Orbit(0,e.Key==Key.Up?-8:8);e.Handled=true;}};
+   Root.MouseWheel+=(s,e)=>{manual750=true;CancelCameraTween();var point=e.GetPosition(Root);Camera.Zoom(e.Delta,point.X,point.Y,Root.ActualWidth,Root.ActualHeight);e.Handled=true;};Root.KeyDown+=(s,e)=>{CancelCameraTween();if(e.Key==Key.Escape&&movingPart!=null){EndPartDrag(true);dragging=false;Root.ReleaseMouseCapture();e.Handled=true;}else if(e.Key==Key.F||e.Key==Key.Home){Fit();e.Handled=true;}else if(e.Key==Key.Left||e.Key==Key.Right){Camera.Orbit(e.Key==Key.Left?-8:8,0);e.Handled=true;}else if(e.Key==Key.Up||e.Key==Key.Down){Camera.Orbit(0,e.Key==Key.Up?-8:8);e.Handled=true;}};
 
-   Root.SizeChanged+=(s,e)=>{if(fitPending&&Ready&&Root.ActualWidth>1){fitPending=false;Fit();}else Camera.Update();};Lights();InitializeWorkspace();appliedQuality=AppSettings.Current.Quality;ApplyAppearance();AppSettings.Changed+=SettingsChanged;
+   Root.SizeChanged+=(s,e)=>{if((fitPending||!manual750)&&Ready&&Root.ActualWidth>1&&Root.ActualHeight>1){fitPending=false;Fit();}else Camera.Update();};Lights();InitializeWorkspace();appliedQuality=AppSettings.Current.Quality;ApplyAppearance();AppSettings.Changed+=SettingsChanged;
 
   }
 
@@ -83,7 +83,7 @@ namespace GearLab {
 
   public Rect3D Bounds(bool visibleOnly){Rect3D bounds=Rect3D.Empty;if(!Ready)return bounds;foreach(var n in Nodes){if(visibleOnly&&!Visible(n))continue;var transformed=new MatrixTransform3D(n.Pose).TransformBounds(n.Frozen.Bounds);bounds.Union(transformed);}return bounds;}
 
-  public void Fit(){CancelCameraTween();var bounds=Bounds(true);if(bounds.IsEmpty)bounds=Bounds(false);if(HasConstruction)bounds.Union(constructionMesh.Geometry().Bounds);if(bounds.IsEmpty)bounds=new Rect3D(-50,-50,0,100,100,20);Camera.Fit(bounds,Math.Max(.1,Root.ActualWidth/Math.Max(1,Root.ActualHeight)));environmentWidth=-1;UpdateEnvironment();}
+  bool manual750; public void Fit(){manual750=false;CancelCameraTween();var bounds=Bounds(true);if(bounds.IsEmpty)bounds=Bounds(false);if(HasConstruction)bounds.Union(constructionMesh.Geometry().Bounds);if(bounds.IsEmpty)bounds=new Rect3D(-50,-50,0,100,100,20);Camera.Fit(bounds,Math.Max(.1,Root.ActualWidth/Math.Max(1,Root.ActualHeight)));environmentWidth=-1;UpdateEnvironment();}
 
   public void FocusPart(string id){var unit=UnitNodes(id).ToList();if(unit.Count==0)return;var box=Rect3D.Empty;foreach(var node in unit)box.Union(new MatrixTransform3D(node.Pose).TransformBounds(node.Frozen.Bounds));Camera.Fit(box,Math.Max(.1,Root.ActualWidth/Math.Max(1,Root.ActualHeight)));}
 
