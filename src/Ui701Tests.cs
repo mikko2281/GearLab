@@ -8,7 +8,7 @@ namespace GearLab {
   static IEnumerable<Control> All(Control root){foreach(Control c in root.Controls){yield return c;foreach(var d in All(c))yield return d;}}
   public static int Run(string folder){Directory.CreateDirectory(folder);var old=AppSettings.Current;var messages=new List<string>();var oldSink=UiMessage.TestSink;
    try{AppSettings.Current=new AppSettings{AutoSave=false};UiMessage.TestSink=m=>messages.Add(m);
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     // Редуктор с центральным выходом: ни одна деталь не выходит за плоскость выходного фланца (z=0 сустава), длина габарита записана в сустав.
     var doc=new RobotDocument{Name="t"};var j=doc.Add(null);j.Mode=RobotJointMode.Вращение_Z;j.EndZ=150;j.OffsetZ=100;var p=Robot1Design.Reducer(-1,30,60);RobotReducerKit.ApplyParameters(j,p);var r=Engine.Calculate(Engine.Clone(p));r.Model=CadBuilder.Build(r);var env=RobotReducerKit.Envelope(r,p.Kind);
     Check(Math.Abs(j.GearboxLength-env[1])<1e-6&&env[1]>40,"gearbox length follows the reducer ("+Engine.F(env[1])+" mm)");Check(j.GearboxDiameter>=env[0]-1e-6,"gearbox diameter covers the reducer");Check(!r.Model.Parts.Where(q=>!q.Id.Contains("MOTOR_REFERENCE")).Any(q=>{var a=new CadAssembly();a.Parts.Add(q);var b=a.Bounds();return Math.Sqrt(Math.Max(b[0]*b[0],b[1]*b[1])+Math.Max(b[2]*b[2],b[3]*b[3]))>env[0]/2*Math.Sqrt(2)+1e-6;}),"envelope radius bounds every reducer part");

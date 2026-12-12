@@ -34,7 +34,7 @@ namespace GearLab {
   }
   public static int Run(string folder){Directory.CreateDirectory(folder);
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     var p=MicroPreset.Starter();Micro("micro 20:1 printed teeth",p,true);
     foreach(int ratio in new[]{9,30}){var q=MicroPreset.Starter();q.Ratio=ratio;if(Engine.FitOverall(q))Micro("micro "+ratio+":1",q,false);}
     foreach(double bolt in new[]{2.0,2.5}){var q=MicroPreset.Starter();q.ModelBolt=bolt;Micro("micro 20:1 M"+Engine.F(bolt),q,false);}

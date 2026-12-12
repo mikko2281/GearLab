@@ -9,7 +9,7 @@ namespace GearLab {
    try{
     Check(typeof(ReleaseSupport).Assembly.GetName().Version.ToString(3)==ReleaseSupport.Version,"application and assembly versions match");
     Check(BearingCatalog.Describe(new double[]{30,42,7}).Contains("61806")&&BearingCatalog.Describe(new double[]{30,42,7}).Contains("ГОСТ 1000806"),"каталог: 30×42×7 = 61806 / ГОСТ 1000806");
-    Check(BearingCatalog.Describe(new double[]{30,37,4}).Contains("6706")&&BearingCatalog.Describe(new double[]{30,37,4}).Contains("по ГОСТ аналога нет"),"каталог: 30×37×4 = 6706 (ISO), без ГОСТ — так и написано");
+    Check(BearingCatalog.Describe(new double[]{30,37,4}).Contains("6706")&&BearingCatalog.Describe(new double[]{30,37,4}).Contains("ГОСТ не указан"),"каталог: 30×37×4 = 6706 (ISO), без ГОСТ — так и написано");
     Check(BearingCatalog.Describe(new double[]{31,38,4}).Contains("нестандартный"),"свой размер 31×38×4 помечен как нестандартный");
     var kinds=new List<KeyValuePair<string,Func<Parameters>>>{new KeyValuePair<string,Func<Parameters>>("Micro циклоида",MicroPreset.Starter),new KeyValuePair<string,Func<Parameters>>("Micro планетарный",MicroPlanetPreset.Starter),new KeyValuePair<string,Func<Parameters>>("Micro ПТК",MicroPtkPreset.Starter)};
     foreach(var k in kinds){var p=k.Value();var before=BearingCatalog.Slots(p).Select(s=>string.Join("x",s.Get(p))).ToList();

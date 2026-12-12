@@ -59,7 +59,23 @@ namespace GearLab {
 
   public bool Visible(SceneNode n){return !Hidden.Contains(n.Part.Id)&&!(HideHousing&&n.Part.Role=="housing");}
 
-  public void RefreshVisibility(){if(!Ready)return;Lights();foreach(var node in Nodes){bool visible=Visible(node);if(visible!=node.InScene)node.DisplayDirty=true;node.InScene=visible;if(visible)models.Children.Add(node.Group);}if(loadGroup.Children.Count>0)models.Children.Add(loadGroup);if(Axis<0&&belt.PartId!=null&&!Hidden.Contains(belt.PartId))models.Children.Add(belt.Group);UpdatePose(Phase);}
+  public void RefreshVisibility(){if(!Ready)return;
+   int index=3;
+   foreach(var node in Nodes){
+    bool visible=Visible(node);
+    if(visible!=node.InScene){
+     node.DisplayDirty=true;
+     if(visible)models.Children.Insert(index,node.Group);
+     else models.Children.Remove(node.Group);
+     node.InScene=visible;
+    }
+    if(visible)index++;
+   }
+   if(loadGroup.Children.Count>0&&!models.Children.Contains(loadGroup))models.Children.Insert(index,loadGroup);
+   if(loadGroup.Children.Count==0)models.Children.Remove(loadGroup);
+   if(Axis<0&&belt.PartId!=null&&!Hidden.Contains(belt.PartId)){if(!models.Children.Contains(belt.Group))models.Children.Add(belt.Group);}
+   else models.Children.Remove(belt.Group);
+   UpdatePose(Phase);}
 
   public void Select(string id){selected=id;var unit=new HashSet<string>(id==null?new string[0]:UnitNodes(id).Select(n=>n.Part.Id));foreach(var node in Nodes)node.Surface.Material=unit.Contains(node.Part.Id)?GetMaterial(System.Drawing.Color.FromArgb(246,189,70)):node.Material;NotifyPlacement();}
 
@@ -89,7 +105,7 @@ namespace GearLab {
 
   internal void Pick(Point point){if(!Ready)return;var origin=Camera.ScreenPoint(point.X,point.Y,Math.Max(1,Root.ActualWidth),Math.Max(1,Root.ActualHeight))+Camera.Direction*Math.Max(Camera.Span*3,10);double closest=double.MaxValue;string id=null;int pickedVertex=-1;VisualTreeHelper.HitTest(visual,null,hit=>{var ray=hit as RayMeshGeometry3DHitTestResult;if(ray!=null&&ray.DistanceToRayOrigin<closest){var node=Nodes.FirstOrDefault(n=>ReferenceEquals(n.Surface,ray.ModelHit)||ReferenceEquals(n.Cap,ray.ModelHit)||ReferenceEquals(n.Mark,ray.ModelHit));if(node!=null){closest=ray.DistanceToRayOrigin;id=node.Part.Id;pickedVertex=ray.VertexIndex1;LastPickPoint=ray.PointHit;}}return HitTestResultBehavior.Continue;},new RayHitTestParameters(origin,-Camera.Direction));Select(id);if(Picked!=null)Picked(id);if(TrianglePicked!=null)TrianglePicked(id,pickedVertex);}
 
-  public void SavePng(string file,int width,int height){FinishPresentation();Root.Measure(new Size(width,height));Root.Arrange(new Rect(0,0,width,height));Root.UpdateLayout();Camera.Update();var bitmap=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);bitmap.Render(Root);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bitmap));using(var stream=File.Create(file))encoder.Save(stream);}
+  public void SavePng(string file,int width,int height){FinishPresentation();Root.Measure(new Size(width,height));Root.Arrange(new Rect(0,0,width,height));Root.UpdateLayout();Camera.Update();var bitmap=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);bitmap.Render(Viewport);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bitmap));using(var stream=File.Create(file))encoder.Save(stream);}
 
   public void Dispose(){if(disposed)return;AppSettings.Changed-=SettingsChanged;disposed=true;StopMotion();generation++;if(cancellation!=null){cancellation.Cancel();cancellation.Dispose();}Nodes.Clear();models.Children.Clear();}
 

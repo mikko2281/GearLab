@@ -1,5 +1,5 @@
 ﻿"""B-rep from parametric sections. Never fits a triangulated preview mesh."""
-import base64, hashlib, json, math, tempfile
+import gzip, base64, hashlib, json, math, tempfile
 from pathlib import Path
 
 def generate(request, k):
@@ -68,7 +68,12 @@ def generate(request, k):
         shape=cache.get(key)
         if shape is None:
             if item.get('Native'):
-                path=folder/'native.step';path.write_bytes(base64.b64decode(item['Native'],validate=True))
+                path=folder/'native.step'
+                encoded=item['Native']
+                if encoded.startswith('gz:'):
+                    path.write_bytes(gzip.decompress(base64.b64decode(encoded[3:],validate=True)))
+                else:
+                    path.write_bytes(base64.b64decode(encoded,validate=True))
                 reader=k.STEPControl_Reader()
                 if reader.ReadFile(str(path))!=k.IFSelect_RetDone:raise ValueError('Native STEP import failed')
                 reader.TransferRoots();shape=k.checked(reader.OneShape())

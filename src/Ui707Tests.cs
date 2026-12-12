@@ -14,7 +14,7 @@ namespace GearLab {
   static double Radius(CadPart part){return part.Sections.Max(s=>{var b=s.Outer.Bounds();return Math.Max(b[1]-b[0],b[3]-b[2])/2;});}
   public static int Run(string folder){Directory.CreateDirectory(folder);
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     // Крепёж корпуса меняется, винты мотора — нет.
     var probe=Ui703Tests.Example();var j0=probe.Ordered()[1];
     foreach(double d in new[]{2.0,2.5,3}){var p=Engine.Clone(j0.ReducerSettings);p.ModelBolt=d;var r=Model(p);

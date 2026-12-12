@@ -59,7 +59,7 @@ namespace GearLab {
     float slope=Math.Abs(u)<.001f?0:v/u;
     int maxX=swap?height:width,maxY=swap?width:height;
     int first=Math.Max(0,(int)(x0+Math.Min(0,u)-radius)),last=Math.Min(maxX-1,(int)(x0+Math.Max(0,u)+radius));
-    var c=Slice720.Colors[l.Kind];float light=(past?.82f:1f)*(.84f+.16f*se*se);
+    var c=l.Painted&&l.Kind<3?Color.Gold:Slice720.Colors[l.Kind];float light=(past?.82f:1f)*(.84f+.16f*se*se);
     for(int x=first;x<=last;x++){
      float line=y0+slope*(x-x0);
      int end=Math.Min(maxY-1,(int)(line+1.5f*radius));

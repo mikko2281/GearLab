@@ -8,7 +8,7 @@ namespace GearLab {
   static bool Solid(CadSection s,double x,double y,double r){bool inOuter=s.Outer.Circle?Math.Sqrt((s.Outer.X-x)*(s.Outer.X-x)+(s.Outer.Y-y)*(s.Outer.Y-y))-r<s.Outer.R:s.Outer.Contains(x,y);if(!inOuter)return false;return !s.Holes.Any(h=>Inside(h,x,y,r));}
   public static int Run(string folder){Directory.CreateDirectory(folder);
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     for(int i=0;i<MotorStepModel.Count;i++){var m=MotorStepModel.Mesh(i);Check(m.Points.Length>0&&m.SignedVolume()>0,"STEP mesh "+i+" is closed ("+Engine.F(m.SignedVolume()/1000)+" cm3)");}
     var body=MotorStepModel.Mesh(0).Points.Concat(MotorStepModel.Mesh(1).Points).Concat(MotorStepModel.Mesh(2).Points).Where(p=>p.Z<=.01).ToList();
     Check(Math.Abs(body.Max(p=>p.X)-body.Min(p=>p.X)-41.9)<.05&&Math.Abs(-body.Min(p=>p.Z)-37.5)<.05,"STEP motor: 41.9 frame, 37.5 long");

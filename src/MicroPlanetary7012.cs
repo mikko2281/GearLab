@@ -129,7 +129,7 @@ namespace GearLab {
     r.Add("Винт M"+F(bolt)+" DIN 912 — стягивает ступени "+(motor?"с мотором":"с основанием"),"M"+F(bolt)+"×"+F(sc[2]),"4","По геометрии");}
    r.Add("Солнце на входном валу (печать)","z="+r.Z1+", m="+F(p.Module),"1","По геометрии");r.Add("Сателлит (печать)","z="+r.Zp+", m="+F(p.Module)+", отверстие под ролик Ø"+F(p.OutputPin),"3","По геометрии");
    r.Add("Венец в стенке корпуса (печать)","z="+r.Z2+", m="+F(p.Module),"1","По геометрии");r.Add("Алюминиевый ролик M"+F(p.ModelBolt)+"×"+F(p.OutputPin)+"×"+F(p.MicroRollerLength)+" (ось сателлита"+(MicroHeight.Standard(p)?")":"; отрезать по месту)"),"Ø"+F(p.OutputPin)+" × "+F(p.MicroRollerLength)+" на стяжке M"+F(p.ModelBolt),"3",p.MicroRollerLength==10?"BOM референса":"По геометрии");/* 7.0.26: длина ролика следует за высотой */
-   r.Add("Опоры корпуса","30×37×4 2RS","2","BOM референса");r.Add("Опоры входа","7×13×4 2RS","2","BOM референса");
+   r.Add("Опоры корпуса",BearingCatalog.Describe(new[]{p.ModelCaseInner,p.ModelCaseOuter,p.ModelCaseBearingB}),"2","По геометрии");r.Add("Опоры входа",BearingCatalog.Describe(new[]{p.MicroJournal,p.ModelInputBearingD,p.ModelInputBearingB}),"2","По геометрии");
    r.Notes.Add("Micro планетарный: эвольвентные колёса, "+(p.HelixAngle>0?"косой зуб β="+F(p.HelixAngle)+"°":"прямой зуб")+". Прочность зубьев, КПД и люфт не рассчитаны — заявленные референсом 93 %, 1–2 Н·м и ±35′ к этой модели не переносятся.");
   }
   public static bool MicroPlanetFit(Parameters p){return MicroPlanetPreset.Fit(p);}

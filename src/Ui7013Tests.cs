@@ -19,7 +19,7 @@ namespace GearLab {
    foreach(var v in part.MeshOverride.Points){if(Math.Abs(v.Z-z)>1e-4)continue;double r=Math.Sqrt((v.X-cx)*(v.X-cx)+(v.Y-cy)*(v.Y-cy));if(Math.Abs(r-tipR)>1e-3)continue;double d=Math.Atan2(v.Y-cy,v.X-cx)-a0-e;d=d-pitch*Math.Round(d/pitch);best=Math.Min(best,Math.Abs(d));}return best;}
   public static int Run(string folder){Directory.CreateDirectory(folder);
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     var p=MicroPlanetPreset.Starter();Check(Math.Abs(p.HelixAngle-20)<1e-9,"Micro planetary: helical teeth β=20° by default");var r=Model(p);Check(r.Valid&&r.Model.Valid,"builds: "+string.Join("|",r.Errors.Concat(r.Model==null?new List<string>():r.Model.Errors).Take(2)));
     var m=r.Model;var sun=m.Parts.First(q=>q.Id.Contains("SUN_SHAFT"));var planets=m.Parts.Where(q=>q.Id.Contains("MICRO_PLANET_")).ToList();var shell=m.Parts.First(q=>q.Id.Contains("MICRO_CASE_WALL"));var basePart=m.Parts.First(q=>q.Id.Contains("MICRO_FIXED_BASE"));var top=m.Parts.First(q=>q.Id.Contains("MICRO_FIXED_FRONT"));
     foreach(var q in new[]{sun,shell}.Concat(planets)){double v=q.MeshOverride==null?0:q.MeshOverride.SignedVolume();Check(q.MeshOverride!=null&&Math.Abs(v/Prism(q)-1)<.02,q.Label+": twisted mesh is closed, volume "+Engine.F(v/1000)+" cm³ ≈ straight prism "+Engine.F(Prism(q)/1000));}

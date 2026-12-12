@@ -33,7 +33,7 @@ namespace GearLab {
   }
   public static int Run(string folder){Directory.CreateDirectory(folder);
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     var p=MicroPreset.Starter();Check(Math.Abs(p.ShaftFlat-2)<1e-9&&Math.Abs(p.ShaftClearance-.15)<1e-9&&Math.Abs(p.Shaft-5)<1e-9,"new Micro reducer: Ø5 shaft with flat 2.0 and clearance 0.15 by default");
     ShaftFit("micro 20:1",p,-p.MicroAdapterHeight);
     foreach(int ratio in new[]{9,30}){var q=MicroPreset.Starter();q.Ratio=ratio;if(Engine.FitOverall(q))ShaftFit("micro "+ratio+":1",q,-q.MicroAdapterHeight);}

@@ -10,11 +10,13 @@ using System.Collections.Generic;
 namespace GearLab {
  internal sealed class Simulation720:Form {
   readonly CadAssembly model;
+  Plate760 plate760;
+  readonly Button prepare760=Btn("Пластина и инструменты");
   readonly List<CadPart> parts;
   readonly ComboBox height=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Dock=DockStyle.Fill};
   readonly ComboBox choice=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Dock=DockStyle.Fill,DropDownWidth=600};
   readonly CheckBox supports=new CheckBox{Text="Поддержки",AutoSize=true,Anchor=AnchorStyles.Left};
-  readonly Button slice=Btn("Эмуляция печати"),save=Btn("Сохранить G-код…"),play=Btn("▶ Пуск"),top=Btn("Вид сверху");
+  readonly Button slice=Btn("Нарезать пластину"),save=Btn("Экспорт G-кода…"),play=Btn("▶ Пуск"),top=Btn("Вид сверху");
   readonly TrackBar layer=new TrackBar{Dock=DockStyle.Fill,TickStyle=TickStyle.None,Minimum=0};
   readonly TrackBar move=new TrackBar{Dock=DockStyle.Fill,TickStyle=TickStyle.None,Minimum=0};
   readonly Label status=TextLabel(""),position=TextLabel(""),detail=TextLabel(""),warning=TextLabel("");
@@ -33,7 +35,7 @@ namespace GearLab {
   }
   internal Simulation720(CadAssembly m,string selected){
    model=m;parts=m.Parts.Where(q=>PrintExport.Candidate(q)&&q.PrintWith==null).ToList();
-   Text="Эмуляция печати  ·  GearLab 7.5.0";Font=new Font("Segoe UI",9.5f);StartPosition=FormStartPosition.CenterParent;
+   Text="Эмуляция печати  ·  GearLab 7.7.0";Font=new Font("Segoe UI",9.5f);StartPosition=FormStartPosition.CenterParent;
    MinimumSize=new Size(900,610);Size=new Size(1160,790);BackColor=Color.FromArgb(241,245,248);
    var screen=Screen.FromPoint(Cursor.Position).WorkingArea;Size=new Size(Math.Min(Width,screen.Width),Math.Min(Height,screen.Height));
    var grid=Grid(42,36,-1,38,38,44);slice.BackColor=Color.FromArgb(0,113,86);slice.ForeColor=Color.White;slice.FlatAppearance.BorderSize=0;
@@ -42,7 +44,15 @@ namespace GearLab {
    bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));foreach(int n in new[]{156,115,166,177})bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,n));
    height.DropDownWidth=195;height.Items.AddRange(new[]{"0,08 мм · точный","0,12 мм · тонкий","0,16 мм · оптимум","0,20 мм · стандарт","0,24 мм · эскиз","0,28 мм · быстрый"});height.SelectedIndex=3;
    bar.Controls.Add(choice);bar.Controls.Add(height);bar.Controls.Add(supports);bar.Controls.Add(slice);bar.Controls.Add(save);grid.Controls.Add(bar,0,0);
-   grid.Controls.Add(status,0,1);
+   var toolbar=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,Margin=Padding.Empty};
+   toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,205));toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
+   prepare760.Margin=Padding.Empty;prepare760.Dock=DockStyle.Fill;toolbar.Controls.Add(prepare760);toolbar.Controls.Add(status);grid.Controls.Add(toolbar,0,1);
+   prepare760.Click+=(s,e)=>{
+    if(cancel!=null)return;Pause();
+    try{using(var edit=new Board760(model,parts,choice.SelectedIndex,plate760)){
+     if(edit.ShowDialog(this)==DialogResult.OK){plate760=edit.Job;supports.Checked=plate760.Supports||supports.Checked;Clear();}
+    }}catch(Exception ex){MessageBox.Show(this,ex.Message,"Пластина");}
+   };
    var mid=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1};mid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));mid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,292));grid.Controls.Add(mid,0,2);mid.Controls.Add(view);
    var side=Grid(30,71,-1,72,94);side.Padding=new Padding(9,0,0,0);mid.Controls.Add(side);
    var title=TextLabel("Проверить по слоям");title.Font=new Font(Font,FontStyle.Bold);side.Controls.Add(title,0,0);side.Controls.Add(warning,0,1);
@@ -62,8 +72,8 @@ namespace GearLab {
    int idx=parts.FindIndex(x=>x.Id==(hit==null?selected:hit.PrintWith??hit.Id));
    if(parts.Count>0)choice.SelectedIndex=string.IsNullOrEmpty(selected)?0:idx;
    if(idx>=0)Shown+=async(s,e)=>{if(Opacity>0&&cancel==null&&view.Data==null)await Generate();};
-   height.SelectedIndexChanged+=(s,e)=>Clear();choice.SelectedIndexChanged+=(s,e)=>Clear();supports.CheckedChanged+=(s,e)=>Clear();
-   slice.Click+=async(s,e)=>{if(cancel!=null){cancel.Cancel();return;}if(choice.SelectedIndex>=0)await Generate();};
+   height.SelectedIndexChanged+=(s,e)=>Clear();choice.SelectedIndexChanged+=(s,e)=>{plate760=null;Clear();};supports.CheckedChanged+=(s,e)=>Clear();
+   slice.Click+=async(s,e)=>{if(cancel!=null){cancel.Cancel();return;}if(choice.SelectedIndex>=0||plate760!=null)await Generate();};
    save.Click+=(s,e)=>SaveCode();close.Click+=(s,e)=>Close();
    play.Click+=(s,e)=>{if(timer.Enabled)Pause();else Start();};
    restart.Click+=(s,e)=>{if(view.Data!=null){Pause();Seek(0,0);}};
@@ -75,35 +85,35 @@ namespace GearLab {
    FormClosing+=(s,e)=>{if(cancel!=null){closing=true;cancel.Cancel();e.Cancel=true;}else Pause();};
    Clear();
   }
-  string Profile {get{return "Bambu Lab P1S  ·  PETG  ·  сопло 0,4 мм  ·  слой "+height.Text.Split(' ')[0]+" мм  ·  текстурированная PEI";}}
+  string Profile {get{return "GearLab  ·  PETG  ·  сопло 0,4 мм  ·  слой "+height.Text.Split(' ')[0]+" мм  ·  траектории без запуска и нагрева";}}
   void Clear(){
    Pause();view.Data=null;view.Fit();risks.Items.Clear();jumps.Clear();status.Text=Profile;
    position.Text="Слой —";detail.Text="Цвета показывают тип линии. Выберите слой из списка для просмотра сверху.";
-   warning.Text="Мосты и нависания отмечаются по траекториям Bambu Studio. Это зоны для проверки, а не гарантированные дефекты.";
-   save.Enabled=play.Enabled=layer.Enabled=move.Enabled=false;slice.Enabled=choice.SelectedIndex>=0;
-   if(choice.SelectedIndex<0)status.Text="Выбранный компонент не печатается. Выберите деталь из списка.";
-   if(parts.Count==0)status.Text="Нет печатных деталей в этой сборке.";
+   warning.Text="Мосты и нависания определяются по срезам. Перед печатью нужен профиль запуска принтера.";
+   save.Enabled=play.Enabled=layer.Enabled=move.Enabled=false;slice.Enabled=choice.SelectedIndex>=0||plate760!=null;
+   if(plate760!=null)status.Text="Пластина "+(plate760.Current+1)+" · "+plate760.Items.Count(x=>x.Plate==plate760.Current)+" объектов · "+Profile;else if(choice.SelectedIndex<0)status.Text="Выбранный компонент не печатается. Выберите деталь из списка.";
+   if(parts.Count==0&&plate760==null)status.Text="Нет печатных деталей в этой сборке.";
   }
   internal async Task Generate(){
-   Clear();int profile=height.SelectedIndex;height.Enabled=choice.Enabled=supports.Enabled=false;cancel=new CancellationTokenSource();slice.Text="Отменить";
-   var part=parts[choice.SelectedIndex];bool use=supports.Checked;var token=cancel.Token;
-   status.Text="Bambu Studio нарезает деталь…";
+   Clear();int profile=height.SelectedIndex;prepare760.Enabled=height.Enabled=choice.Enabled=supports.Enabled=false;cancel=new CancellationTokenSource();slice.Text="Отменить";
+   var part=choice.SelectedIndex<0?null:parts[choice.SelectedIndex];bool use=supports.Checked;var token=cancel.Token;
+   status.Text="GearLab нарезает пластину локально…";
    try{
-    var data=await Task.Run(()=>Slice720.Run(model,part,Path.Combine(dir,Guid.NewGuid().ToString("N")),use,token,profile));
+    var data=await Task.Run(()=>(plate760??Plate760.Single(model,part)).Slice(Path.Combine(dir,Guid.NewGuid().ToString("N")),use,profile,token));
     token.ThrowIfCancellationRequested();ShowData(data);
    }catch(OperationCanceledException){status.Text="Нарезка отменена.";}
    catch(Exception ex){status.Text="Не удалось подготовить G-код.";warning.Text=ex.Message;MessageBox.Show(this,ex.Message,"Эмуляция печати");}
-   finally{cancel.Dispose();cancel=null;height.Enabled=choice.Enabled=supports.Enabled=true;slice.Text="Эмуляция печати";if(closing)Close();}
+   finally{cancel.Dispose();cancel=null;prepare760.Enabled=height.Enabled=choice.Enabled=supports.Enabled=true;slice.Text="Нарезать пластину";if(closing)Close();}
   }
   internal void ShowData(Slice720 data){
    view.Data=data;view.Fit();layer.Maximum=data.Layers.Count-1;save.Enabled=play.Enabled=layer.Enabled=move.Enabled=true;
-   status.Text=Profile+"    |    "+data.Time+"    ·    "+data.Weight+" г";
+   status.Text=(plate760==null?"":"Пластина "+(plate760.Current+1)+" · ")+Profile+"    |    "+data.Time+"    ·    "+data.Weight+" г";
    risks.BeginUpdate();for(int i=0;i<data.Layers.Count;i++){
     var lengths=data.Layers[i].Length;
     var tags=new List<string>();if(lengths[5]>0)tags.Add("без опоры");if(lengths[4]>0)tags.Add("нависание");if(lengths[3]>0)tags.Add("мост");
     if(tags.Count>0){jumps.Add(i);risks.Items.Add((i+1)+"   "+string.Join(" · ",tags));}
    }risks.EndUpdate();
-   warning.Text=data.Warning.Contains("floating cantilever")?"Слайсер нашёл выступ без опоры. Проверьте ориентацию или включите поддержки.":!string.IsNullOrWhiteSpace(data.Warning)?data.Warning:
+   warning.Text=!string.IsNullOrWhiteSpace(data.Warning)?data.Warning:
     (jumps.Count==0?"Слайсер не отметил мостов и нависаний.":"Слоёв для проверки — "+jumps.Count+". Нажмите строку, чтобы увидеть участок сверху.");
    Seek(0,0);Start();
   }
@@ -142,7 +152,8 @@ namespace GearLab {
   }
   void SaveCode(){
    if(view.Data==null)return;Pause();
-   using(var dlg=new SaveFileDialog{Filter="G-код (*.gcode)|*.gcode",FileName="GearLab_P1S_PETG_"+System.Text.RegularExpressions.Regex.Replace(parts[choice.SelectedIndex].Id,@"[^A-Za-z0-9_-]","_")+(supports.Checked?"_supports":"")+".gcode",DefaultExt="gcode",OverwritePrompt=true}){
+   if(MessageBox.Show(this,"Это траектории G-кода с относительной экструзией. Нет парковки, калибровки, прогрева и завершения для вашего принтера. Не запускайте этот файл напрямую. Сохранить для проверки?","Экспорт траекторий",MessageBoxButtons.YesNo,MessageBoxIcon.Warning)!=DialogResult.Yes)return;
+   using(var dlg=new SaveFileDialog{Filter="G-код (*.gcode)|*.gcode",FileName="GearLab_TOOLPATH_"+System.Text.RegularExpressions.Regex.Replace(plate760!=null?"plate"+(plate760.Current+1):parts[choice.SelectedIndex].Id,@"[^A-Za-z0-9_-]","_")+(supports.Checked?"_supports":"")+".gcode",DefaultExt="gcode",OverwritePrompt=true}){
     if(dlg.ShowDialog(this)!=DialogResult.OK)return;
     try{string tmp=Path.Combine(Path.GetDirectoryName(dlg.FileName),".gearlab-"+Guid.NewGuid().ToString("N")+".tmp");
     try{File.Copy(view.Data.FileName,tmp);if(File.Exists(dlg.FileName))File.Replace(tmp,dlg.FileName,null);else File.Move(tmp,dlg.FileName);}

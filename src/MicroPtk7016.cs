@@ -88,7 +88,7 @@ namespace GearLab {
     basePart.Sections.Add(new CadSection(0,smallB,square,withMotor(new[]{C(0,0,smallR)},motorHole)));basePart.Sections.Add(new CadSection(smallB,tb,square,withMotor(new[]{C(0,0,raceLip)},motorHole)));}
    else{double bottom=a>0?-a:0,nutTop=nutH;var levels=new[]{bottom,0,nutTop,h.MotorSeat,smallB,tb}.Where(z=>z>=bottom-1e-9&&z<=tb+1e-9).Distinct().OrderBy(z=>z).ToArray();
     for(int j=0;j<levels.Length-1;j++){double z0=levels[j],z1=levels[j+1];if(z1-z0<1e-7)continue;var holes=new List<CadLoop>{C(0,0,z0<-1e-9?Math.Max(p.MotorPilot/2+g,smallR+.5):z0<smallB-1e-9?smallR:raceLip)};holes.AddRange(At(motor,z0>=h.MotorSeat-1e-9?head:motorHole));if(z0>=-1e-9)foreach(var v in corners)holes.Add(z0<nutTop-1e-9?CadLoop.Polygon(RadialHex(v.X,v.Y,nutAF+2*Fit)):C(v.X,v.Y,(motorBolt+2*Fit)/2));basePart.Sections.Add(new CadSection(z0,z1,z0<-1e-9?adapterSquare:square,holes));}}
-   basePart.Note="Задняя опора 7×13×4 вставляется в гнездо снизу и упирается в буртик; под буртиком проходит адаптер к фланцу мотора.";
+   basePart.Note="Задняя опора "+BearingCatalog.Describe(new[]{p.MicroJournal,p.ModelInputBearingD,p.ModelInputBearingB})+" вставляется в гнездо снизу и упирается в буртик; под буртиком проходит адаптер к фланцу мотора.";
 
    var ring=Part("MICRO_PTK_RING","Micro ПТК: неподвижное кольцо с "+r.Z2+" впадинами","housing",ringColor);
    ring.Sections.Add(new CadSection(tb,h.Work,square,withMotor(new[]{CadLoop.Polygon(r.Gear2)},motorHole)));ring.Sections.Add(new CadSection(h.Work,h.Bearing,square,withMotor(new[]{C(0,0,ledge)},motorHole)));
@@ -98,7 +98,7 @@ namespace GearLab {
    var capLevels=new[]{h.Bearing,h.Bearing+largeB,h.Seat,h.Top}.Distinct().OrderBy(z=>z).ToArray();for(int j=0;j<capLevels.Length-1;j++){double z0=capLevels[j],z1=capLevels[j+1];if(z1-z0<1e-7)continue;cap.Sections.Add(new CadSection(z0,z1,square,withMotor(new[]{C(0,0,z0<h.Bearing+largeB-1e-7?largeOR:lipHole)},z0>=h.Seat-1e-7?head:motorHole)));}
    cap.Note="Крышка надевается сверху на опору "+Engine.F(2*largeR)+"×"+Engine.F(2*largeOR)+"×"+Engine.F(largeB)+", буртик Ø"+Engine.F(2*lipHole)+" держит наружное кольцо. "+(corner?"Основание, кольцо и крышку стягивают 4 угловых винта M3 с гайками в основании.":"Основание, кольцо и крышка стягиваются четырьмя винтами мотора M3.");
 
-   Bearing("INPUT_REAR_BEARING","Micro ПТК: задняя опора входа 7×13×4",0,0,2*J,2*smallR,0,smallB);
+   Bearing("INPUT_REAR_BEARING","Micro ПТК: задняя опора входа "+BearingCatalog.Describe(new[]{p.MicroJournal,p.ModelInputBearingD,p.ModelInputBearingB})+"",0,0,2*J,2*smallR,0,smallB);
 
    // Вход: шейка Ø7 в задней опоре, эксцентрик (генератор волны), шейка передней опоры. Печатается, надевается на вал мотора с лыской.
    var input=new CadPart("wave_input","Micro ПТК: входной вал с эксцентриком e="+Engine.F(e)+" мм","gear",camColor);model.Parts.Add(input);double ext=p.ModelShaftExtension;
@@ -111,12 +111,12 @@ namespace GearLab {
    var output=new CadPart("wave_output","Micro ПТК: выходной сепаратор со ступицей","gear",outColor);model.Parts.Add(output);double holeR=1.25,holePitch=p.OutputRadius>0?p.OutputRadius:10.75;var mount=Positions(6,holePitch,Math.PI/6);double holeZ=h.HubTop-5;
    var outLevels=new[]{h.Disc,h.Shoulder,h.Bearing,h.Disc+smallB,holeZ,h.HubTop}.Distinct().OrderBy(z=>z).ToArray();
    for(int j=0;j<outLevels.Length-1;j++){double z0=outLevels[j],z1=outLevels[j+1];if(z1-z0<1e-7)continue;var holes=new List<CadLoop>{C(0,0,z0<h.Disc+smallB-1e-7?smallR:raceLip)};if(z0>=holeZ-1e-7)holes.AddRange(mount.Select(v=>C(v.X,v.Y,holeR)));output.Sections.Add(new CadSection(z0,z1,C(0,0,z0<h.Shoulder-1e-7?disc:z0<h.Bearing-1e-7?shoulder:largeR),holes));}
-   output.Note="Сепаратор вращается в обратную сторону со скоростью n/"+r.Z1+". Снизу в ступице гнездо передней опоры 7×13×4 (входной вал), сверху 6 отверстий Ø"+Engine.F(2*holeR)+" на Ø"+Engine.F(2*holePitch)+" под нагрузку (нарезать M3 или саморез). Центральное отверстие пропускает вал мотора.";
+   output.Note="Сепаратор вращается в обратную сторону со скоростью n/"+r.Z1+". Снизу в ступице гнездо передней опоры "+BearingCatalog.Describe(new[]{p.MicroJournal,p.ModelInputBearingD,p.ModelInputBearingB})+" (входной вал), сверху 6 отверстий Ø"+Engine.F(2*holeR)+" на Ø"+Engine.F(2*holePitch)+" под нагрузку (нарезать M3 или саморез). Центральное отверстие пропускает вал мотора.";
    double rin=MicroPtkPreset.WebInner(p),rout=MicroPtkPreset.WebOuter(p),w=MicroPtkPreset.SlotHalf(p);int nz=(int)r.Z1;
    for(int k=0;k<nz;k++){double a0=Math.PI/2-Engine.Tau*k/nz,a1=a0-Engine.Tau/nz;/* окно k — на луче a0, окно k+1 — на a1 (по часовой) */double o0=a0-Math.Asin(w/rout),o1=a1+Math.Asin(w/rout),i0=a0-Math.Asin(w/rin),i1=a1+Math.Asin(w/rin);var pts=new List<PointF>();for(int s=0;s<=8;s++)pts.Add(Engine.Polar(rout,o0+(o1-o0)*s/8));for(int s=8;s>=0;s--)pts.Add(Engine.Polar(rin,i0+(i1-i0)*s/8));
     var web=new CadPart("wave_output_web"+(k+1),"Micro ПТК: перемычка сепаратора "+(k+1)+" (печатается с выходом)","gear",outColor){PrintWith=output.Id};web.Sections.Add(new CadSection(tb+g,h.Disc,CadLoop.Polygon(pts.ToArray()),null));model.Parts.Add(web);}
 
-   Bearing("INPUT_FRONT_BEARING","Micro ПТК: передняя опора входа 7×13×4",0,0,2*J,2*smallR,h.Disc,smallB);Bearing("OUTPUT_BEARING","Micro ПТК: опора выхода "+Engine.F(2*largeR)+"×"+Engine.F(2*largeOR)+"×"+Engine.F(largeB),0,0,2*largeR,2*largeOR,h.Bearing,largeB);
+   Bearing("INPUT_FRONT_BEARING","Micro ПТК: передняя опора входа "+BearingCatalog.Describe(new[]{p.MicroJournal,p.ModelInputBearingD,p.ModelInputBearingB})+"",0,0,2*J,2*smallR,h.Disc,smallB);Bearing("OUTPUT_BEARING","Micro ПТК: опора выхода "+Engine.F(2*largeR)+"×"+Engine.F(2*largeOR)+"×"+Engine.F(largeB),0,0,2*largeR,2*largeOR,h.Bearing,largeB);
 
    if(!corner)foreach(var v in motor)MicroFastener("MOTOR_SCREW","Micro ПТК: винт M"+motorBolt+"×"+Engine.F(h.ScrewLength)+" (DIN 912) — стягивает крышку, кольцо и основание с мотором",v.X,v.Y,h.Seat,h.ScrewLength,motorBolt);
    else{foreach(var v in motor)MicroFastener("MOTOR_SCREW","Micro ПТК: винт мотора M"+motorBolt+"×"+Engine.F(h.MotorLength)+" (DIN 912) — основание к мотору",v.X,v.Y,h.MotorSeat,h.MotorLength,motorBolt);

@@ -8,7 +8,7 @@ namespace GearLab {
   static double[] Box(CadPart q){var a=new CadAssembly();a.Parts.Add(q);return a.Bounds();}
   public static int Run(string folder){Directory.CreateDirectory(folder);
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     var cases=new List<KeyValuePair<string,Parameters>>{new KeyValuePair<string,Parameters>("Micro ПТК 15:1",MicroPtkPreset.Starter()),new KeyValuePair<string,Parameters>("Micro циклоида 20:1",MicroPreset.Starter()),new KeyValuePair<string,Parameters>("Micro планетарный 4:1",MicroPlanetPreset.Starter())};
     var multi=MicroPlanetPreset.Starter();multi.PlanetStages=2;multi.Ratio=12;Engine.FitOverall(multi);cases.Add(new KeyValuePair<string,Parameters>("Micro планетарный 12:1",multi));
     foreach(var c in cases){var r=Model(c.Value);var p=r.P;Check(r.Valid&&r.Model!=null&&r.Model.Valid,c.Key+": строится");if(r.Model==null)continue;

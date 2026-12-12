@@ -7,7 +7,7 @@ namespace GearLab {
   static Parameters Multi(double ratio,int stages){var p=Engine.Starter(0);p.CycloidStages=stages;p.Ratio=ratio;return p;}
   public static int Run(string folder){Directory.CreateDirectory(folder);logFile=Path.Combine(folder,"ui7020-progress.txt");File.WriteAllText(logFile,"");
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     Check(MultiCycloid.Split(100,2).SequenceEqual(new[]{10,10})&&MultiCycloid.Split(200,2).Aggregate(1,(a,x)=>a*x)==200&&MultiCycloid.Split(1000,3).SequenceEqual(new[]{10,10,10}),"разбиение: 100 → 10×10, 200 → "+string.Join("×",MultiCycloid.Split(200,2))+", 1000 → 10×10×10");
     var table=new List<string>();
     foreach(var c in new[]{new double[]{100,2},new double[]{50,2},new double[]{300,2},new double[]{1000,3}}){var p=Multi(c[0],(int)c[1]);var r=Engine.Calculate(p);Check(r.Valid&&r.Model!=null&&r.Model.Valid,Engine.F(c[0])+":1, "+c[1]+" ступени: расчёт и сборка "+string.Join("; ",r.Errors.Concat(r.Model==null?(IEnumerable<string>)new string[0]:r.Model.Errors)));if(!r.Valid||r.Model==null)continue;

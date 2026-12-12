@@ -28,7 +28,7 @@ namespace GearLab {
    var sun=m.Parts.First(q=>q.Id.Contains("SUN_SHAFT"));Check(sun.Sections.Any(s=>s.Holes.Any(h=>!h.Circle)),name+": sun shaft keeps the D-bore for the NEMA 17 shaft");}
   public static int Run(string folder){Directory.CreateDirectory(folder);
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     var p=MicroPlanetPreset.Starter();Check(p.Kind==3&&p.CycloidLayout==1&&p.Planets==3&&Math.Abs(p.Ratio-4)<1e-9,"Micro planetary starter: 4:1, 3 planets");Drive("micro planetary 4:1",p);
     foreach(double ratio in new[]{3.0}){var q=MicroPlanetPreset.Starter();q.Ratio=ratio;bool ok=Engine.FitOverall(q);string why="";if(!ok){for(int zs=9;zs<=40;zs++){int zr=MicroPlanetPreset.Ring(zs,ratio);if(zr==0)continue;var t=Engine.Clone(q);t.Module=.5;t.OutputRadius=t.Module*(zs+(zr-zs)/2)/2;why+=" zs"+zs+": "+string.Join(",",MicroPlanetPreset.Problems(t,zs,(zr-zs)/2,zr).Take(2))+";";if(why.Length>600)break;}}Check(ok,"autofit "+Engine.F(ratio)+":1"+why);if(ok)Drive("micro planetary "+Engine.F(ratio)+":1",q);}
     foreach(double ratio in new[]{5.0,7.0}){var big=MicroPlanetPreset.Starter();big.Ratio=ratio;bool fits=Engine.FitOverall(big);var rb5=Engine.Calculate(big);Check(!fits&&!rb5.Valid&&rb5.Errors.Count>0&&rb5.Errors[0].Contains("Достижимо"),Engine.F(ratio)+":1 does not fit the 42 mm frame with Ø5 rollers on M3 tie bolts: "+(rb5.Errors.Count>0?rb5.Errors[0]:""));}

@@ -10,7 +10,7 @@ namespace GearLab {
   static Result Micro(double bolt,out string error){var p=MicroPreset.Starter();p.ModelBolt=bolt;error=null;if(!Engine.FitOverall(p)){error="autofit";}try{var r=Model(p);if(!r.Valid||!r.Model.Valid)error=string.Join("; ",r.Errors.Concat(r.Model.Errors).Take(2));return r;}catch(Exception ex){error=ex.Message;return null;}}
   public static int Run(string folder){Directory.CreateDirectory(folder);
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     Check(Fasteners.NutAF(3)==5.5&&Fasteners.NutAF(4)==7&&Fasteners.NutAF(2)==4&&Fasteners.HeadDiameter(3)==1.84*3&&Fasteners.HeadHeight(3)==.7*3,"fastener table: ISO 4032 nuts, M3 head unchanged");
     var baseline=Model(MicroPreset.Starter());var accepted=new List<double>();
     foreach(double d in Fasteners.Sizes){string error;var r=Micro(d,out error);string n="micro 20:1 middle bolts "+Fasteners.Name(d);

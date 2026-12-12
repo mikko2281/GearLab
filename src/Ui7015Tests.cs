@@ -15,7 +15,7 @@ namespace GearLab {
   static Result Model(Parameters p){var r=Engine.Calculate(Engine.Clone(p));if(r.Valid)r.Model=CadBuilder.Build(r,false);return r;}
   public static int Run(string folder){Directory.CreateDirectory(folder);
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     var cases=new List<KeyValuePair<string,Parameters>>();cases.Add(new KeyValuePair<string,Parameters>("Micro cycloid 20:1",MicroPreset.Starter()));
     foreach(var t in new[]{new[]{4.0,1},new[]{3.0,1},new[]{12.0,2},new[]{16.0,2},new[]{50.0,3}}){var q=MicroPlanetPreset.Starter();q.PlanetStages=(int)t[1];q.Ratio=t[0];Engine.FitOverall(q);cases.Add(new KeyValuePair<string,Parameters>("Micro planetary "+Engine.F(t[0])+":1",q));}
     foreach(var c in cases){var r=Model(c.Value);Check(r.Valid&&r.Model!=null&&r.Model.Valid,c.Key+": builds");if(r.Model==null)continue;int count=r.Model.Parts.Count(q=>q.Role=="bearing");var bad=Blocked(r.Model);Check(bad.Count==0,c.Key+": every bearing on a shaft/journal slides on from one end ("+count+" bearings) "+string.Join("; ",bad));}

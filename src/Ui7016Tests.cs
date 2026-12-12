@@ -42,7 +42,7 @@ namespace GearLab {
 
   public static int Run(string folder){Directory.CreateDirectory(folder);
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     var s=MicroPtkPreset.Starter();var sr=Model(s);Check(MicroPtkPreset.Is(s)&&s.Kind==4&&s.WaveScheme==1&&s.Ratio==15&&Math.Abs(s.BallDiameter-3)<1e-9&&sr.Valid,"стартовый Micro ПТК: 15:1, шарики Ø3, e="+Engine.F(s.Eccentric)+", R="+Engine.F(s.Radius));
     Check(Math.Abs(sr.Width-42)<1e-9&&sr.Metrics.Any(q=>q[0].StartsWith("Micro ПТК")),"габарит 42 мм и метрики Micro ПТК");
     Check(ReducerFieldPolicy.Derived(s,"BallDiameter")&&ReducerFieldPolicy.Derived(s,"Radius"),"при автоподборе шарики и радиус подбираются");

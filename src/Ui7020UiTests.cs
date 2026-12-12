@@ -4,9 +4,9 @@ namespace GearLab {
   static partial void UiPart(string folder){using(var form=new MainForm(new TestDialogs()))form.Ui7020Drive(folder,Check);}
  }
  public partial class MainForm {
-  internal void Ui7020Drive(string folder,Action<bool,string> check){Opacity=0;ShowInTaskbar=false;Width=1400;Height=900;Show();animation.Stop();var start=Engine.Starter(0);Engine.SetPreset(start,2);Apply(start,true);Application.DoEvents();
+  internal void Ui7020Drive(string folder,Action<bool,string> check){Opacity=0;ShowInTaskbar=false;Width=1400;Height=900;Show();animation.Stop();var start=Engine.Starter(0);Engine.SetPreset(start,2);Apply(start,true);Application.DoEvents();view.SelectedItem=view.Items.Cast<ViewOption>().First(v=>v.Id==0);Application.DoEvents();
    Func<string,Bitmap> shot=name=>{var bmp=new Bitmap(canvas.Width,canvas.Height);canvas.DrawToBitmap(bmp,new Rectangle(0,0,canvas.Width,canvas.Height));bmp.Save(Path.Combine(folder,name+".png"));return bmp;};
-   check(result.Valid&&canvas.View<3,"циклоидальный открыт на чертеже сверху ("+canvas.Width+"×"+canvas.Height+")");double before=canvas.CurrentDiameter,width0=result.Width,radius0=p.Radius;
+   check(result.Valid&&canvas.View<3,"циклоидальный открыт на чертеже сверху (вид "+canvas.View+", расчёт "+result.Valid+", "+canvas.Width+"×"+canvas.Height+")");double before=canvas.CurrentDiameter,width0=result.Width,radius0=p.Radius;
    resizeButton.PerformClick();Application.DoEvents();check(canvas.ResizeMode&&resizeButton.Text=="Готово","кнопка «Изменить размеры» включает режим");shot("resize-0").Dispose();
    var h=canvas.Handles();check(h.Length==4&&canvas.ScreenScale>0,"4 ручки на круге Ø"+Engine.F(before)+" мм");
    var grab=Point.Round(h[0]);check(canvas.BeginResize(grab),"ручку можно схватить");float step=(float)(15*canvas.ScreenScale);canvas.DragResize(new Point(grab.X+(int)step,grab.Y));Application.DoEvents();check(Math.Abs(canvas.DragDiameter-(before+30))<=1.01,"тянем ручку на 15 мм — Ø "+Engine.F(canvas.DragDiameter)+" (было "+Engine.F(before)+")");shot("resize-drag").Dispose();canvas.EndResize(false);Application.DoEvents();

@@ -26,9 +26,9 @@ namespace GearLab {
 
  public static class ReleaseSupport {
 
-  public const string Version="7.5.0";
+  public const string Version="7.7.0";
 
-  public const string HelpText=@"GEARLAB 7.5.0 — КАК ПОЛЬЗОВАТЬСЯ
+  public const string HelpText=@"GEARLAB 7.7.0 — КАК ПОЛЬЗОВАТЬСЯ
 В списке «Мотор» доступны свои размеры, базовый NEMA 17 и NEMA 23 57BYGH76. В Micro циклоиды и планетарной передачи упорная опора включается отдельно в разделе «Подшипники и опоры». Её размеры доступны в окне «Подшипники». Для обычной планетарной передачи выбор модулей 4× отделён от мотора.
 В эмуляции выберите высоту слоя, затем запустите нарезку. ЛКМ вращает вид, ПКМ сдвигает, колесо меняет масштаб. «Вся деталь» показывает результат. Для печатных гнёзд Micro и модульной планетарки задайте прибавку по диаметру в разделе опор. Силу и коэффициент трения упорного подшипника задайте в нагрузках.
 
@@ -76,7 +76,7 @@ Ctrl+S — сохранить, Ctrl+O — открыть. Форматы: .gear.
 
 B-rep-проверка относится к текущей позе и имеет лимит 250 пар; программа явно сообщает неполный результат. Полный диапазон движения, ресурс, динамика, нагрев, посадки, шпонки, крепёж, материалы и прочность требуют отдельной инженерной проверки. Подробные формулы, ограничения и отчёты находятся в docs рядом с программой.";
 
-  public const string EnglishHelp=@"GEARLAB 7.5.0 — HELP
+  public const string EnglishHelp=@"GEARLAB 7.7.0 — HELP
 
 REDUCERS
 Choose one of 13 transmission types using categories and search. Each type retains its edited parameters. Enter dimensions, then click Calculate or press Enter. Both decimal separators are accepted. Invalid fields are highlighted; exports are disabled while edits are pending. Automatic fitting locks dimensions it controls; turn it off to enter those dimensions manually. Failed fitting preserves your inputs.

@@ -7,7 +7,7 @@ namespace GearLab {
   static bool Near(Vector3D a,Vector3D b,double tol=1e-6){return (a-b).Length<tol;}
   public static int Run(string folder){Directory.CreateDirectory(folder);logFile=Path.Combine(folder,"ui7019-progress.txt");
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     var p=MicroPtkPreset.Starter();var r=Engine.Calculate(p);r.Model=CadBuilder.Build(r);Check(r.Valid&&r.Model.Valid,"Micro ПТК с подробными подшипниками строится");
     var parts=r.Model.Parts;var units=parts.GroupBy(PartUnits.Key).ToList();int bearingParts=parts.Count(q=>q.BearingSource!=null),bearingUnits=parts.Where(q=>q.BearingSource!=null).Select(q=>q.BearingSource.Id).Distinct().Count();
     Check(bearingUnits==3&&bearingParts>bearingUnits*3,"3 подшипника из "+bearingParts+" тел → 3 узла");

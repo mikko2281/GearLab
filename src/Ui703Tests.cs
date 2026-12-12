@@ -20,7 +20,7 @@ namespace GearLab {
 
   public static int Run(string folder){Directory.CreateDirectory(folder);var old=AppSettings.Current;var messages=new List<string>();var oldSink=UiMessage.TestSink;
    try{AppSettings.Current=new AppSettings{AutoSave=false};UiMessage.TestSink=m=>messages.Add(m);
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     // Геометрия тонкого редуктора: выход — наружное кольцо, звено держится хомутом; гнездо — по квадратному основанию.
     var probe=new RobotJoint();probe.MotorTemplate=RobotMotorTemplate.STEPPERONLINE_по_вашему_STEP;probe.ApplyMotorTemplate();RobotReducerKit.ApplyParameters(probe,Robot1Design.Reducer(-2,30,42));var g=RobotCad.CompactGeometry(probe);
     Check(g.Collar,"micro drive: link clamps the rotating ring (collar mode)");Check(Math.Abs(g.OutR-21)<.5,"ring radius 21 mm ("+Engine.F(g.OutR)+")");Check(!g.Base.Circle,"socket follows the square NEMA base");

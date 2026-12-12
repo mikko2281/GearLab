@@ -7,7 +7,7 @@ namespace GearLab {
   static Result Model(Parameters p){var r=Engine.Calculate(Engine.Clone(p));if(r.Valid)r.Model=CadBuilder.Build(r,false);return r;}
   public static int Run(string folder){Directory.CreateDirectory(folder);
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     var full=MotorStepModel.Mesh(2);var sh=MotorStepShaft.Shaft();var cv=MotorStepShaft.Cover();Check(sh.Indices.Length+cv.Indices.Length==full.Indices.Length&&sh.Indices.Length>0,"тело 2 STEP разделено на вал ("+sh.Indices.Length/3+" треуг.) и крышку ("+cv.Indices.Length/3+"), ничего не потеряно");
     double rmax=sh.Points.Max(v=>Math.Sqrt(v.X*v.X+v.Y*v.Y)),zmax=sh.Points.Max(v=>v.Z);Check(rmax<=MotorStepModel.Shaft/2+.12&&Math.Abs(zmax-MotorStepModel.ShaftLength)<.1,"вал — цилиндр R"+Engine.F(rmax)+" до z="+Engine.F(zmax)+" от торца мотора");
     var cases=new List<KeyValuePair<string,Parameters>>{new KeyValuePair<string,Parameters>("Micro ПТК 15:1",MicroPtkPreset.Starter()),new KeyValuePair<string,Parameters>("Micro циклоида 20:1",MicroPreset.Starter()),new KeyValuePair<string,Parameters>("Micro планетарный 4:1",MicroPlanetPreset.Starter())};

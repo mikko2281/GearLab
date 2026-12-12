@@ -26,13 +26,13 @@ namespace GearLab {
    var original=basePart.Sections.Select(s=>new CadSection(s.Bottom,s.Top,s.Outer,s.Holes.ToList())).ToList();
    model.Parts.RemoveAll(q=>q.Id.Contains("MOTOR_SCREW"));foreach(var q in model.Parts.ToList()){if(q.Reference)continue;Shift(q,zD);}
    // 2. Бывшее основание → палуба: без адаптера, квадратная, с цековками головок винтов мотора.
-   basePart.Sections.RemoveAll(s=>s.Bottom<zD-1e-9);foreach(var s in basePart.Sections){if(s.Top<=zD+t+1e-9)s.Outer=square;s.Holes.RemoveAll(oldBolt);}
+   basePart.Sections.RemoveAll(s=>s.Bottom<zD-1e-9);foreach(var s in basePart.Sections){if(s.Top<=zD+t+1e-9)s.Outer=Lid770.Active(p)?C(0,0,outer+11):square;s.Holes.RemoveAll(oldBolt);}
    foreach(var v in stackBolts){HoleRange(basePart,C(v.X,v.Y,hole/2),zD,seat);HoleRange(basePart,C(v.X,v.Y,headD/2+Fit),seat,zD+t);}
    basePart.Label="Micro: палуба выходной ступени (основание корпуса, гнёзда гаек стяжек, опора входа, головки винтов мотора)";
    // 3. Новое квадратное основание на моторе: адаптер прежний, плита — с отверстием под вал мотора и сквозными отверстиями винтов мотора.
    var newBase=Part("MICRO_STACK_BASE","Micro: квадратное основание мотора под ступени","fixed",plastic);
    foreach(var s in original.Where(x=>x.Bottom<-1e-9))newBase.Sections.Add(new CadSection(s.Bottom,s.Top,s.Outer,s.Holes.Where(h=>!oldBolt(h)).Concat(boltHoles())));
-   foreach(var s in original.Where(x=>x.Bottom>=-1e-9&&x.Top<=t+1e-9)){var holes=new List<CadLoop>{C(0,0,p.Shaft/2+1)};holes.AddRange(boltHoles());newBase.Sections.Add(new CadSection(s.Bottom,s.Top,s.Outer,holes));}
+   foreach(var s in original.Where(x=>x.Bottom>=-1e-9&&x.Top<=t+1e-9)){var holes=new List<CadLoop>{C(0,0,p.Shaft/2+1)};holes.AddRange(boltHoles());newBase.Sections.Add(new CadSection(s.Bottom,s.Top,Lid770.Active(p)?square:s.Outer,holes));}
    if(!motor){double nb=newBase.Sections.Min(s=>s.Bottom);bz=nb;foreach(var v in stackBolts)HoleRange(newBase,CadLoop.Polygon(RadialHex(v.X,v.Y,lnutAF+2*Fit)),nb,nb+lnutH);}
    newBase.Note=motor?"Основание многоступенчатого Micro: адаптер мотора и сквозные отверстия 4 винтов мотора — винты проходят через палубу, кольца ступеней и основание в резьбу мотора.":"Основание многоступенчатого Micro без мотора: 4 гнезда гаек M"+Engine.F(bolt)+" снизу.";
    // 4. Нижние ступени.
@@ -59,7 +59,7 @@ namespace GearLab {
      high=Part("STACK_CARRIER_HIGH_"+n,"Micro: водило ступени "+n+", верхняя половина (шестигранное гнездо вала выходного солнца)","gear",plastic);high.Sections.Add(new CadSection(ph0,ph1,C(0,0,Rc),new[]{CadLoop.Polygon(Hex(0,0,hexAF+2*Fit))}.Concat(pinHoles)));
      foreach(var s in shaft.Sections)s.Holes=s.Holes.Where(h=>!(Math.Abs(h.X)<1e-6&&Math.Abs(h.Y)<1e-6)).ToList();
      shaft.Sections.RemoveAll(s=>s.Top<=ph1+1e-9);if(shaft.Sections.Count>0&&shaft.Sections[0].Bottom<ph1)shaft.Sections[0].Bottom=ph1;
-     shaft.Sections.Insert(0,new CadSection(ph0,ph1,CadLoop.Polygon(Hex(0,0,hexAF)),null));shaft.Label="Micro: вал солнца выходной ступени (шестигранник "+Engine.F(hexAF)+" под ключ в водило ступени "+n+")";shaft.Note="Вращается с водилом ступени "+n+". Шестигранник вписан в шейку Ø"+Engine.F(p.MicroJournal)+": опора 7×13×4 надевается на вал снизу до установки в водило.";}
+     shaft.Sections.Insert(0,new CadSection(ph0,ph1,CadLoop.Polygon(Hex(0,0,hexAF)),null));shaft.Label="Micro: вал солнца выходной ступени (шестигранник "+Engine.F(hexAF)+" под ключ в водило ступени "+n+")";shaft.Note="Вращается с водилом ступени "+n+". Шестигранник вписан в шейку Ø"+Engine.F(p.MicroJournal)+": опора "+BearingCatalog.Describe(new[]{p.MicroJournal,p.ModelInputBearingD,p.ModelInputBearingB})+" надевается на вал снизу до установки в водило.";}
     double rho=m*(st.Zp+2)/2+MicroPlanetPreset.SegmentGap,rin=sunTip+MicroPlanetPreset.SegmentGap,rout=m*(st.Z2-2)/2-MicroPlanetPreset.SegmentGap;
     for(int k=0;k<3;k++){double theta=Engine.Tau*(k+.5)/3;var poly=CadLoop.Polygon(MicroPlanetPreset.CarrierSegment(a,rho,rin,rout,theta,Engine.Tau/3));
      var sl=Part("STACK_SEG_LOW_"+n+"_"+(k+1),"Micro: сегмент водила ступени "+n+" (с нижней половиной)","gear",plastic);sl.Sections.Add(new CadSection(pl1,zm,poly,null));sl.PrintWith=low.Id;

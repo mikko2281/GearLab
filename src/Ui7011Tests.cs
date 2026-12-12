@@ -24,7 +24,7 @@ namespace GearLab {
   }
   public static int Run(string folder){Directory.CreateDirectory(folder);
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     var p=MicroPreset.Starter();Check(p.RingTeethStyle==0&&IntegratedRing.Solid(p),"new Micro uses solid teeth by default");Ring("micro 20:1",p);
     foreach(int ratio in new[]{9,30}){var q=MicroPreset.Starter();q.Ratio=ratio;if(Engine.FitOverall(q))Ring("micro "+ratio+":1",q);}
     var oldStyle=MicroPreset.Starter();oldStyle.RingTeethStyle=1;var ro=Model(oldStyle);var oo=Opening(ro);double a0=0,R=oldStyle.Radius+.6*oldStyle.Roller/2;

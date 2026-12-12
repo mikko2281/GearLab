@@ -20,7 +20,7 @@ namespace GearLab {
 
   public void PresentFrame(){if(view>=5&&viewer!=null)viewer.Present(Phase);else Invalidate();}
 
-  public void FitView(){if(view>=5&&viewer!=null)viewer.Fit();else{Zoom=1;Invalidate();}}
+  public void FitView(){Zoom=1;if(view>=5&&viewer!=null)viewer.Fit();else Invalidate();}
 
   Color blue=Color.FromArgb(20,111,172),orange=Color.FromArgb(213,116,30),green=Color.FromArgb(30,137,117),gray=Color.FromArgb(112,127,147);
 

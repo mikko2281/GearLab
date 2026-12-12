@@ -57,7 +57,7 @@ namespace GearLab {
 
    if(!planet&&p.IntegratedRing&&IntegratedRing.Solid(p)){string why=IntegratedRing.SolidProblem(r);if(why!=null)model.Notes.Add("Сплошные зацепы для этой геометрии невозможны, использованы зацепы на перемычках: "+why);}if(!planet&&p.IntegratedRing&&!IntegratedRing.ClearsBridges(r,72))throw new Exception("Micro: диск задевает связки зацепов. Уменьшите ширину связки или эксцентриситет.");
 
-   Color plastic=Color.FromArgb(221,103,39);var pins=Positions(p.OutputPins,p.OutputRadius,0);var ringPins=Positions(r.Pins,p.Radius,0);var motor=MotorPositions();var square=MicroSquare(2*outer);var adapterSquare=MicroSquare(Math.Min(2*outer,Drive710.Is23(p)?57:MicroSize.Base));/* 7.0.23: под круглым вращающимся корпусом плита основания — круг по опоре, а не квадрат во весь габарит */double plateR=Math.Min(outer,Math.Max(Drive710.Is23(p)?39.8:28.2,largeOD/2+2));var plateLoop=2*outer<=MicroSize.Base+1e-6||outer<28.2?square:C(0,0,plateR);/* 7.0.22: крепление к NEMA 17 (адаптер) всегда 42 мм, растёт только блок редуктора */var basePart=Part("MICRO_FIXED_BASE","Micro: основание и ступица мотора","fixed",plastic);
+   Color plastic=Color.FromArgb(221,103,39);var pins=Positions(p.OutputPins,p.OutputRadius,0);var ringPins=Positions(r.Pins,p.Radius,0);var motor=MotorPositions();var square=MicroSquare(2*outer);var adapterSquare=MicroSquare(Math.Min(2*outer,Drive710.Is23(p)?57:MicroSize.Base));/* 7.0.23: под круглым вращающимся корпусом плита основания — круг по опоре, а не квадрат во весь габарит */double plateR=Math.Min(outer,Math.Max(Drive710.Is23(p)?39.8:28.2,largeOD/2+2));var plateLoop=Lid770.Active(p)?C(0,0,outer+11):2*outer<=MicroSize.Base+1e-6||outer<28.2?square:C(0,0,plateR);/* 7.0.22: крепление к NEMA 17 (адаптер) всегда 42 мм, растёт только блок редуктора */var basePart=Part("MICRO_FIXED_BASE","Micro: основание и ступица мотора","fixed",plastic);
 
    double motorSeat=t-motorHead;var levels=new[]{-p.MicroAdapterHeight,Drive710.Is23(p)?-p.MicroAdapterHeight+.65:0.0,0.0,Math.Min(nutH,motorSeat),Math.Max(nutH,motorSeat),t,rollerBottom,rearEnd}.Distinct().OrderBy(z=>z).ToArray();
 
@@ -88,7 +88,7 @@ namespace GearLab {
     Bearing("AXIAL_SUPPORT","Упорный подшипник "+Engine.F(p.AxialD)+"×"+Engine.F(p.AxialOuter)+"×"+Engine.F(p.AxialWidth),0,0,p.AxialD,p.AxialOuter,shellTop,p.AxialWidth);
     model.Notes.Add("Упорная опора между выходным корпусом и неподвижной плитой. Параметрическая модель, центрирование по торцевой плите, фиксация и нагрузка требуют проверки.");
    }
-   shell.Note="Выход — корпус; крупные опоры стоят по краям рабочего пакета. Зацепы объединены только со средним осевым поясом, посадки опор сохранены круглыми.";
+   if(Lid770.Active(p))BuildLid770(basePart,topPart,shell,outer,t,shellTop,top);else shell.Note="Выход — корпус; крупные опоры стоят по краям рабочего пакета. Зацепы объединены только со средним осевым поясом, посадки опор сохранены круглыми.";
 
    Bearing("INPUT_REAR_BEARING","Micro: задняя опора входа",0,0,p.MicroJournal,p.ModelInputBearingD,0,p.ModelInputBearingB);Bearing("INPUT_FRONT_BEARING","Micro: передняя опора входа",0,0,p.MicroJournal,p.ModelInputBearingD,front,p.ModelInputBearingB);
 
@@ -124,9 +124,9 @@ for(int j=0;j<2;j++){double x=j==0?p.Eccentric:-p.Eccentric,z=work+j*(layer+p.Di
     model.Notes.Add("Micro планетарный — самостоятельная компоновка по открытому описанию и BOM "+MicroPlanetPreset.Source+". Файлы оригинала не использовались; совпадение внутренних размеров не заявляется.");model.Notes.Add("Водило неподвижно: сателлиты z="+r.Zp+" вращаются на роликах, надетых на 3 стяжки; 3 другие стяжки проходят через сегменты водила между сателлитами. Солнце z="+r.Z1+" напечатано на входном валу, венец z="+r.Z2+" — в стенке вращающегося корпуса (выход), i="+Engine.F(r.Actual)+":1, обратное направление. Зубья прямые (у референса — косые).");return;}
    model.Notes.Add("Micro — самостоятельная компоновка по общедоступному референсу "+MicroPreset.Source+". Закрытые STEP/STL оригинала не использовались; совпадение внутренних размеров не заявляется.");
 
-   model.Notes.Add("Референс публикует 20:1 и 42×42×26 мм; наш номинальный пакет без адаптера/мотора и выступа снизу: "+Engine.F(2*outer)+" × "+Engine.F(2*outer)+" × "+Engine.F(top)+" мм. Полный размер с адаптером, валом и мотором показан отдельно.");
+   if(!Lid770.Active(p))model.Notes.Add("Референс публикует 20:1 и 42×42×26 мм; наш номинальный пакет без адаптера/мотора и выступа снизу: "+Engine.F(2*outer)+" × "+Engine.F(2*outer)+" × "+Engine.F(top)+" мм. Полный размер с адаптером, валом и мотором показан отдельно.");
 
-   model.Notes.Add("По прежнему ТЗ и интерпретации фото принята схема с вращающимся корпусом; авторский чертёж референса не доступен. Основание, верхняя плита и центральные втулки закреплены. Вращается корпус; два диска имеют противоположные эксцентрики. Размеры опор по открытому BOM; шарики/дорожки не воспроизводятся.");
+   if(!Lid770.Active(p))model.Notes.Add("По прежнему ТЗ и интерпретации фото принята схема с вращающимся корпусом; авторский чертёж референса не доступен. Основание, верхняя плита и центральные втулки закреплены. Вращается корпус; два диска имеют противоположные эксцентрики. Размеры опор по открытому BOM; шарики/дорожки не воспроизводятся.");
 
    model.Notes.Add("Длины винтов рассчитаны для этой компоновки: стяжки M"+Engine.F(p.ModelBolt)+"×"+Engine.F(tieLength)+"; крепление мотора зависит от высоты адаптера. Они могут отличаться от M3×20 / M3×8 референса. Не переносить заявленные оригиналом момент, КПД или люфт на эту модель.");
 

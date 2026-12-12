@@ -9,7 +9,7 @@ namespace GearLab {
   static double[] Box(CadAssembly m){var a=new CadAssembly();a.Parts.AddRange(m.Parts.Where(q=>!q.Reference));return a.Bounds();}
   public static int Run(string folder){Directory.CreateDirectory(folder);logFile=Path.Combine(folder,"ui7021-progress.txt");File.WriteAllText(logFile,"");
    try{
-    Check(ReleaseSupport.Version.StartsWith("7.0."),"version is 7.0.x");
+    Check(ReleaseSupport.Version==typeof(MainForm).Assembly.GetName().Version.ToString(3),"release matches assembly");
     var kinds=new List<KeyValuePair<string,Func<Parameters>>>{new KeyValuePair<string,Func<Parameters>>("Micro циклоида 20:1",MicroPreset.Starter),new KeyValuePair<string,Func<Parameters>>("Micro планетарный 4:1",MicroPlanetPreset.Starter),new KeyValuePair<string,Func<Parameters>>("Micro ПТК 15:1",MicroPtkPreset.Starter),new KeyValuePair<string,Func<Parameters>>("Micro планетарный 12:1 (2 ступени)",()=>{var q=MicroPlanetPreset.Starter();q.PlanetStages=2;q.Ratio=12;Engine.FitOverall(q);return q;})};
     foreach(var k in kinds){var row=new List<string>();double prevBearing=0;
      foreach(double size in new[]{42.0,46,50,56,64,80,100}){var p=k.Value();p.Overall=size;p.AutoFit=true;bool fit=Engine.FitOverall(p);var r=Engine.Calculate(Engine.Clone(p));if(r.Valid)r.Model=CadBuilder.Build(r,false);bool ok=fit&&r.Valid&&r.Model!=null&&r.Model.Valid;
